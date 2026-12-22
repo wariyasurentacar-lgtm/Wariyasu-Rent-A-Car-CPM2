@@ -61,6 +61,17 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(11,107,203,.35);b
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:.95rem}
 .check input{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:var(--blue)}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan{border:3px solid var(--line);background:#fff;border-radius:var(--radius);
+  padding:18px 16px;cursor:pointer;font-family:inherit;text-align:left;width:100%}
+.plan[aria-pressed="true"]{border-color:var(--orange);background:#fff7e8;
+  box-shadow:0 4px 16px rgba(255,138,0,.25)}
+.plan .pname{font-size:1.25rem;font-weight:900;color:var(--blue-dark)}
+.plan .slogan{font-weight:800;color:var(--orange-dark);margin:4px 0}
+.plan .pdesc{color:var(--muted);font-size:.88rem}
+.plan .pfrom{font-weight:800;margin-top:8px}
+.plan .pfrom b{color:var(--orange-dark);font-size:1.3rem}
+@media (max-width:560px){.plan-grid{grid-template-columns:1fr}}
 .car-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .car{border:3px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;
   cursor:pointer;text-align:left;padding:0;font-family:inherit;width:100%}
@@ -194,16 +205,26 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:10px 0 30px
   </section>
 
   <div id="rentalPane">
+    <section class="card" id="planSection">
+      <h2><span class="step">2</span><span id="titlePlan">プランを選ぶ</span></h2>
+      <p class="hint">おまかせプランはタイプだけ選んで車種はスタッフにおまかせ。指定車種プランは車名で選べます。</p>
+      <div id="planGrid" class="plan-grid"></div>
+    </section>
+
     <section class="card">
-      <h2><span class="step">2</span><span id="titleCars">車種を選ぶ</span></h2>
-      <p class="hint">料金はすべてゲーム内マネーです（仮設定）。距離料金は返却時に走行距離で精算します。距離上限はありません。</p>
+      <h2><span class="step">3</span><span id="titleCars">タイプを選ぶ</span></h2>
+      <p class="hint" id="vehicleHint">料金はすべてゲーム内マネーです（仮設定）。距離料金は返却時に走行距離で精算します。距離上限はありません。</p>
       <div id="carGrid" class="car-grid"></div>
     </section>
 
     <section class="card">
-      <h2><span class="step">3</span><span id="titleDuration">利用時間と日時</span></h2>
-      <p class="hint">時間料金は24時間料金から計算します（6時間＝40％、12時間＝60％）。</p>
-      <div id="durationGrid" class="choice-grid"></div>
+      <h2><span class="step">4</span><span id="titleDuration">料金プランと日時</span></h2>
+      <p class="hint" id="pricingPlanHint">24時間プランは貸出時刻からちょうど24時間後が返却です。日付指定プランは日数を選んでください。</p>
+      <div id="pricingPlanGrid" class="choice-grid"></div>
+      <div id="rentalDaysWrap" hidden>
+        <label class="flabel" for="rentalDays">利用日数</label>
+        <select id="rentalDays"></select>
+      </div>
       <div class="row2">
         <div>
           <label class="flabel" for="startDate">貸出日</label>
@@ -220,17 +241,17 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:10px 0 30px
     </section>
 
     <section class="card">
-      <h2><span class="step">4</span><span id="titleCoverage">補償オプション</span></h2>
+      <h2><span class="step">5</span><span id="titleCoverage">補償オプション</span></h2>
       <div id="coverageGrid" class="choice-grid"></div>
     </section>
 
     <section class="card">
-      <h2><span class="step">5</span><span id="titlePlace">受け渡し場所</span></h2>
+      <h2><span class="step">6</span><span id="titlePlace">受け渡し場所</span></h2>
       <div id="placeGrid" class="choice-grid"></div>
     </section>
 
     <section class="card" id="customSection" hidden>
-      <h2><span class="step">6</span><span id="titleCustom">追加項目</span></h2>
+      <h2><span class="step">7</span><span id="titleCustom">追加項目</span></h2>
       <div id="customFields"></div>
     </section>
   </div>
@@ -260,7 +281,7 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:10px 0 30px
   </div>
 
   <section class="card">
-    <h2><span class="step" id="agreementStep">6</span><span id="agreementHeading">同意書</span></h2>
+    <h2><span class="step" id="agreementStep">7</span><span id="agreementHeading">同意書</span></h2>
     <p class="hint">予約文を作る前に、同意書を開いて内容を確認してください。</p>
     <button type="button" class="btn btn-sub" id="openAgreementBtn">同意書を読む</button>
     <label class="check"><input type="checkbox" id="agreeCheck" disabled>
@@ -339,6 +360,28 @@ var DEFAULT_CONFIG = {
   accepting: false,
   heroImage: "",
   storageDailyRate: 5000,
+  plans: {
+    omakase: { enabled:true, label:"おまかせプラン",
+      slogan:"車種がおまかせの代わりにワリヤス！",
+      desc:"タイプだけ選んで、実際の車種はスタッフにおまかせ。その分お得です（仮設定）。" },
+    specified: { enabled:true, label:"指定車種プラン",
+      slogan:"車種が選べるのにワリヤス！",
+      desc:"乗りたい車を車名で指定できます（仮設定）。" }
+  },
+  categories: [
+    { id:"cat-standard", cls:"おまかせタイプ", name:"普通車タイプ",
+      spec:"同タイプの車両からスタッフが用意します（仮設定）。",
+      price24:60000, distanceFee:250, unlimitedFee:12000, status:"available", image:"", images:[] },
+    { id:"cat-suv", cls:"おまかせタイプ", name:"SUVタイプ",
+      spec:"同タイプの車両からスタッフが用意します（仮設定）。",
+      price24:90000, distanceFee:350, unlimitedFee:18000, status:"available", image:"", images:[] },
+    { id:"cat-wagon", cls:"おまかせタイプ", name:"ワゴンタイプ",
+      spec:"同タイプの車両からスタッフが用意します（仮設定）。",
+      price24:80000, distanceFee:300, unlimitedFee:15000, status:"available", image:"", images:[] },
+    { id:"cat-sports", cls:"おまかせタイプ", name:"スポーツタイプ",
+      spec:"同タイプの車両からスタッフが用意します（仮設定）。",
+      price24:140000, distanceFee:450, unlimitedFee:25000, status:"available", image:"", images:[] }
+  ],
   cars: [
     { id:"easy", cls:"お手軽クラス", name:"お手軽クラス（車種未定）", spec:"仮設定の車両です。車種は準備中です。",
       price24:80000, distanceFee:300, unlimitedFee:15000, status:"available", image:"", images:[] },
@@ -350,27 +393,27 @@ var DEFAULT_CONFIG = {
   coverages: [
     { id:"basic", label:"基本補償（料金込み）", feePerDay:0, note:"追加料金なし", desc:"補償の詳しい内容はスタッフが案内します（仮設定）。" }
   ],
+  pricingPlans: {
+    h24: { enabled:true, label:"24時間プラン",
+      desc:"貸出時刻からちょうど24時間後が返却です。" },
+    date: { enabled:true, label:"日付指定プラン",
+      desc:"日数を選んで借りられます。返却は貸出と同じ時刻です。",
+      minDays:2, maxDays:14 }
+  },
   places: ["マクド", "希望地点（要相談）"],
   customFields: [],
-  titles: { cars:"車種を選ぶ", user:"ユーザー名・ID", duration:"利用時間と日時",
+  titles: { plan:"プランを選ぶ", types:"タイプを選ぶ", cars:"車種を選ぶ",
+            user:"ユーザー名・ID", duration:"料金プランと日時",
             coverage:"補償オプション", place:"受け渡し場所", storage:"車両お預かり",
             custom:"追加項目" },
   agreement: {
     title: "ワリヤスレンタカー 利用同意書",
-    body: "第1条（サービスの性質）\n本同意書は、ゲーム（CPM2）内の架空レンタカー「ワリヤスレンタカー」のレンタルおよび車両お預かりに関する取り決めです。料金はすべてゲーム内マネーで支払うものとし、現実のお金・個人情報は一切扱いません。予約は、予約文へのスタッフの「予約確定」の返信をもって成立します。\n\n第2条（料金と距離精算）\nレンタカー料金は「時間料金＋距離料金」です。距離料金は、返却時に貸出時からの走行距離（オドメーターの差）に1kmあたりの単価を掛けて精算します。走行距離に上限はありません。距離乗り放題オプションを付けた場合は、距離料金はかかりません。貸出時と返却時に、スタッフと一緒にオドメーターのスクリーンショットを残してください。\n\n第3条（返却遅延・延長）\n延長を希望する場合は、返却予定時刻の前までにスタッフへ相談してください。無断の返却遅延があった場合は、遅延した時間に応じた追加の時間料金（仮設定）が発生する場合があります。連絡が取れない状態が続く場合、次回以降の貸し出しをお断りすることがあります。\n\n第4条（事故・破損）\n利用中に事故・接触・破損が発生した場合は、その場でスタッフへ連絡してください。修理費の自己負担は、選択した補償オプションの内容によります。連絡のないまま返却された破損は、返却時の確認で発見された時点で自己負担の対象となります。\n\n第5条（禁止行為）\n借りた車両の無断転貸・売却、スタッフに無断での改造やバイナル・カラーの変更、故意の破損、他のプレイヤーへの迷惑行為への使用は禁止します。禁止行為が確認された場合、利用は即時終了となり、修理・原状回復の費用は自己負担となります。\n\n第6条（車両お預かり）\nお預かりした車両は、スタッフが勝手に使用・売却・改造することはありません。お預かり期間中でも、連絡いただければ返却の相談に応じます。期間を過ぎても連絡がない場合は、延長料金（仮設定）が発生する場合があります。お預かり開始時と返却時に、車両の状態を一緒に確認します。\n\n第7条（キャンセル）\n利用開始前までに連絡いただければ、キャンセル料金はかかりません。無断キャンセルが続く場合、次回以降の予約をお断りすることがあります。\n\n第8条（その他）\n車種・料金・各オプションの内容は仮設定であり、スタッフの確認により変更される場合があります。本同意書は、ゲームを楽しむための目安として、双方が気持ちよく遊べるよう運用します。",
+    body: "第1条（サービスの性質）\n本同意書は、ゲーム（CPM2）内の架空レンタカー「ワリヤスレンタカー」のレンタルおよび車両お預かりに関する取り決めです。料金はすべてゲーム内マネーで支払うものとし、現実のお金・個人情報は一切扱いません。予約は、予約文へのスタッフの「予約確定」の返信をもって成立します。\n\n第2条（料金と距離精算）\nレンタカー料金は「時間料金＋距離料金」です。距離料金は、返却時に貸出時からの走行距離（オドメーターの差）に1kmあたりの単価を掛けて精算します。走行距離に上限はありません。距離乗り放題オプションを付けた場合は、距離料金はかかりません。貸出時と返却時に、スタッフと一緒にオドメーターのスクリーンショットを残してください。おまかせプランでは、選んだタイプの中で実際に貸し出す車種はスタッフが決めます。\n\n第3条（返却遅延・延長）\n延長を希望する場合は、返却予定時刻の前までにスタッフへ相談してください。無断の返却遅延があった場合は、遅延した時間に応じた追加の時間料金（仮設定）が発生する場合があります。連絡が取れない状態が続く場合、次回以降の貸し出しをお断りすることがあります。\n\n第4条（事故・破損）\n利用中に事故・接触・破損が発生した場合は、その場でスタッフへ連絡してください。修理費の自己負担は、選択した補償オプションの内容によります。連絡のないまま返却された破損は、返却時の確認で発見された時点で自己負担の対象となります。\n\n第5条（禁止行為）\n借りた車両の無断転貸・売却、スタッフに無断での改造やバイナル・カラーの変更、故意の破損、他のプレイヤーへの迷惑行為への使用は禁止します。禁止行為が確認された場合、利用は即時終了となり、修理・原状回復の費用は自己負担となります。\n\n第6条（車両お預かり）\nお預かりした車両は、スタッフが勝手に使用・売却・改造することはありません。お預かり期間中でも、連絡いただければ返却の相談に応じます。期間を過ぎても連絡がない場合は、延長料金（仮設定）が発生する場合があります。お預かり開始時と返却時に、車両の状態を一緒に確認します。\n\n第7条（キャンセル）\n利用開始前までに連絡いただければ、キャンセル料金はかかりません。無断キャンセルが続く場合、次回以降の予約をお断りすることがあります。\n\n第8条（その他）\n車種・料金・各オプションの内容は仮設定であり、スタッフの確認により変更される場合があります。本同意書は、ゲームを楽しむための目安として、双方が気持ちよく遊べるよう運用します。",
     version: "v1",
     updatedAt: ""
   }
 };
 
-var DURATIONS = [
-  { id:"6h",  label:"6時間",  hours:6,   days:1, rate:0.4 },
-  { id:"12h", label:"12時間", hours:12,  days:1, rate:0.6 },
-  { id:"24h", label:"24時間", hours:24,  days:1, rate:1 },
-  { id:"2d",  label:"2日",    hours:48,  days:2, rate:2 },
-  { id:"3d",  label:"3日",    hours:72,  days:3, rate:3 },
-  { id:"7d",  label:"7日",    hours:168, days:7, rate:7 }
-];
 var STORAGE_PERIODS = [
   { id:"7d", label:"7日", days:7 },
   { id:"14d", label:"14日", days:14 },
@@ -381,14 +424,14 @@ var USER_STORAGE_KEY = "wariyasuRentacarUser";
 
 function cloneConfig(c){ return JSON.parse(JSON.stringify(c)); }
 var CONFIG = cloneConfig(DEFAULT_CONFIG);
-var state = { mode:"rental", carId:"", durationId:"24h", coverageId:"", place:"",
+var state = { mode:"rental", planId:"omakase", carId:"", categoryId:"",
+              pricingPlanId:"h24", rentalDays:2, coverageId:"", place:"",
               storagePeriodId:"7d", storagePlace:"", customValues:{}, configLoaded:false };
 var gallery = { images:[], index:0, name:"" };
 var agreementOpened = false;
 
 function $(id){ return document.getElementById(id); }
 function yen(n){ return Math.round(Number(n) || 0).toLocaleString("ja-JP") + "円"; }
-function round100(n){ return Math.round(n / 100) * 100; }
 function pad(n){ return String(n).padStart(2, "0"); }
 function escapeHtml(s){
   return String(s == null ? "" : s)
@@ -458,8 +501,9 @@ function sanitizeClientConfig(raw){
     seen[prefix + ":" + id] = true;
     return id;
   }
-  var cars = [];
-  raw.cars.slice(0, 30).forEach(function(c, i){
+  function sanitizeVehicles(list, prefix){
+  var out = [];
+  (Array.isArray(list) ? list : []).slice(0, 30).forEach(function(c, i){
     if (!c || typeof c !== "object") return;
     var name = cleanStr(c.name, 60); if (!name) return;
     var price24 = cleanNum(c.price24, 0, 10000000); if (price24 === null) return;
@@ -471,12 +515,57 @@ function sanitizeClientConfig(raw){
       var s = cleanImage(v); if (s && imgs.indexOf(s) === -1) imgs.push(s);
     });
     if (!imgs.length && cleanImage(c.image)) imgs.push(cleanImage(c.image));
-    cars.push({ id:idOf(c.id,"car",i), cls:cleanStr(c.cls,40), name:name,
+    out.push({ id:idOf(c.id,prefix,i), cls:cleanStr(c.cls,40), name:name,
       spec:cleanStr(c.spec,120), price24:Math.round(price24),
       distanceFee: distanceFee === null ? 0 : Math.round(distanceFee),
       unlimitedFee: unlimitedFee === null ? 0 : Math.round(unlimitedFee),
       status:status, image:imgs[0] || "", images:imgs });
   });
+  return out;
+  }
+  var cars = sanitizeVehicles(raw.cars, "car");
+  var categories = sanitizeVehicles(
+    Array.isArray(raw.categories) && raw.categories.length
+      ? raw.categories : DEFAULT_CONFIG.categories, "category");
+  function sanitizePlan(rawPlan, def){
+    var p = (rawPlan && typeof rawPlan === "object") ? rawPlan : {};
+    return { enabled: p.enabled == null ? def.enabled : p.enabled === true,
+      label: cleanStr(p.label, 40) || def.label,
+      slogan: cleanStr(p.slogan, 60) || def.slogan,
+      desc: cleanStr(p.desc, 200) || def.desc };
+  }
+  var rawPlans = (raw.plans && typeof raw.plans === "object") ? raw.plans : {};
+  var plans = {
+    omakase: sanitizePlan(rawPlans.omakase, DEFAULT_CONFIG.plans.omakase),
+    specified: sanitizePlan(rawPlans.specified, DEFAULT_CONFIG.plans.specified)
+  };
+  if (!plans.omakase.enabled && !plans.specified.enabled) plans.omakase.enabled = true;
+  function sanitizePricingPlan(rawPlan, def){
+    var pp = (rawPlan && typeof rawPlan === "object") ? rawPlan : {};
+    return { enabled: pp.enabled == null ? def.enabled : pp.enabled === true,
+      label: cleanStr(pp.label, 40) || def.label,
+      desc: cleanStr(pp.desc, 200) || def.desc };
+  }
+  var rawPricing = (raw.pricingPlans && typeof raw.pricingPlans === "object")
+    ? raw.pricingPlans : {};
+  var pricingPlans = {
+    h24: sanitizePricingPlan(rawPricing.h24, DEFAULT_CONFIG.pricingPlans.h24),
+    date: sanitizePricingPlan(rawPricing.date, DEFAULT_CONFIG.pricingPlans.date)
+  };
+  var rawDate = (rawPricing.date && typeof rawPricing.date === "object")
+    ? rawPricing.date : {};
+  var minDays = cleanNum(rawDate.minDays, 1, 90);
+  var maxDays = cleanNum(rawDate.maxDays, 1, 90);
+  pricingPlans.date.minDays = minDays === null
+    ? DEFAULT_CONFIG.pricingPlans.date.minDays : Math.round(minDays);
+  pricingPlans.date.maxDays = maxDays === null
+    ? DEFAULT_CONFIG.pricingPlans.date.maxDays : Math.round(maxDays);
+  if (pricingPlans.date.maxDays < pricingPlans.date.minDays) {
+    pricingPlans.date.maxDays = pricingPlans.date.minDays;
+  }
+  if (!pricingPlans.h24.enabled && !pricingPlans.date.enabled) {
+    pricingPlans.h24.enabled = true;
+  }
   var coverages = [];
   raw.coverages.slice(0, 10).forEach(function(p, i){
     if (!p || typeof p !== "object") return;
@@ -530,16 +619,57 @@ function sanitizeClientConfig(raw){
     accepting: raw.accepting === true,
     heroImage: cleanImage(raw.heroImage),
     storageDailyRate: storageDailyRate === null ? DEFAULT_CONFIG.storageDailyRate : Math.round(storageDailyRate),
+    plans: plans, pricingPlans: pricingPlans, categories: categories,
     cars: cars, coverages: coverages, places: places, customFields: customFields,
     titles: titles, agreement: agreement
   };
 }
 
 /* --- 料金計算 --- */
-function selectedCar(){ return findById(CONFIG.cars, state.carId); }
-function selectedDuration(){ return findById(DURATIONS, state.durationId) || DURATIONS[2]; }
+function enabledPlanIds(){
+  return ["omakase", "specified"].filter(function(id){
+    return CONFIG.plans && CONFIG.plans[id] && CONFIG.plans[id].enabled;
+  });
+}
+function selectedPlanId(){
+  var ids = enabledPlanIds();
+  if (ids.indexOf(state.planId) !== -1) return state.planId;
+  return ids[0] || "omakase";
+}
+function selectedPlan(){ return CONFIG.plans[selectedPlanId()]; }
+function vehicleList(){
+  return selectedPlanId() === "omakase" ? (CONFIG.categories || []) : CONFIG.cars;
+}
+function selectedCar(){
+  return selectedPlanId() === "omakase"
+    ? findById(CONFIG.categories || [], state.categoryId)
+    : findById(CONFIG.cars, state.carId);
+}
+function enabledPricingPlanIds(){
+  return ["h24", "date"].filter(function(id){
+    return CONFIG.pricingPlans && CONFIG.pricingPlans[id] &&
+      CONFIG.pricingPlans[id].enabled;
+  });
+}
+function selectedPricingPlanId(){
+  var ids = enabledPricingPlanIds();
+  if (ids.indexOf(state.pricingPlanId) !== -1) return state.pricingPlanId;
+  return ids[0] || "h24";
+}
+function selectedPricingPlan(){ return CONFIG.pricingPlans[selectedPricingPlanId()]; }
+function clampedRentalDays(){
+  var d = CONFIG.pricingPlans.date;
+  var n = Math.round(Number(state.rentalDays) || d.minDays);
+  return Math.min(d.maxDays, Math.max(d.minDays, n));
+}
+function billedDays(){
+  return selectedPricingPlanId() === "date" ? clampedRentalDays() : 1;
+}
+function periodLabel(){
+  return selectedPricingPlanId() === "date" ? clampedRentalDays() + "日間" : "24時間";
+}
 function selectedCoverage(){ return findById(CONFIG.coverages, state.coverageId) || CONFIG.coverages[0]; }
-function timeFee(car, dur){ return round100(car.price24 * dur.rate); }
+function timeFee(car, days){ return car.price24 * days; }
 function fmtDateOnly(v){
   var d = new Date(v + "T00:00:00");
   if (isNaN(d.getTime())) return "";
@@ -567,15 +697,18 @@ function parseDateTimeValue(dateValue, timeValue){
 }
 function rentalCalc(){
   var car = selectedCar(); if (!car) return null;
-  var dur = selectedDuration();
+  var days = billedDays();
   var cov = selectedCoverage();
-  var tf = timeFee(car, dur);
+  var tf = timeFee(car, days);
   var unlimited = $("unlimited").checked;
-  var unlimitedTotal = unlimited ? car.unlimitedFee * dur.days : 0;
-  var coverageTotal = cov ? cov.feePerDay * dur.days : 0;
+  var unlimitedTotal = unlimited ? car.unlimitedFee * days : 0;
+  var coverageTotal = cov ? cov.feePerDay * days : 0;
   var customs = customSelections();
   var customTotal = customs.reduce(function(sum, s){ return sum + s.fee; }, 0);
-  return { car:car, dur:dur, cov:cov, timeFee:tf, unlimited:unlimited,
+  return { planId:selectedPlanId(), plan:selectedPlan(), car:car,
+           pricingPlanId:selectedPricingPlanId(), pricingPlan:selectedPricingPlan(),
+           days:days, periodLabel:periodLabel(), cov:cov,
+           timeFee:tf, unlimited:unlimited,
            unlimitedTotal:unlimitedTotal, coverageTotal:coverageTotal,
            customs:customs, customTotal:customTotal,
            estimated: tf + unlimitedTotal + coverageTotal + customTotal };
@@ -597,7 +730,7 @@ function parseDateTime(dateId, timeId){
 /* --- 表示 --- */
 function renderTitles(){
   $("titleUser").textContent = CONFIG.titles.user;
-  $("titleCars").textContent = CONFIG.titles.cars;
+  $("titlePlan").textContent = CONFIG.titles.plan || "プランを選ぶ";
   $("titleDuration").textContent = CONFIG.titles.duration;
   $("titleCoverage").textContent = CONFIG.titles.coverage;
   $("titlePlace").textContent = CONFIG.titles.place;
@@ -620,19 +753,24 @@ function renderNotice(){
 }
 function renderPriceStrip(){
   var strip = $("priceStrip");
-  var cheapest = null;
+  var cheapest = null, cheapestPlan = null;
   if (state.configLoaded) {
-    CONFIG.cars.forEach(function(car){
-      if (car.status !== "available") return;
-      if (!cheapest || car.price24 < cheapest.price24) cheapest = car;
+    enabledPlanIds().forEach(function(pid){
+      var list = pid === "omakase" ? (CONFIG.categories || []) : CONFIG.cars;
+      list.forEach(function(car){
+        if (car.status !== "available") return;
+        if (!cheapest || car.price24 < cheapest.price24) {
+          cheapest = car; cheapestPlan = CONFIG.plans[pid];
+        }
+      });
     });
   }
   if (!cheapest) { strip.hidden = true; strip.innerHTML = ""; return; }
-  var six = round100(cheapest.price24 * 0.4);
   strip.innerHTML =
-    '<span class="ps-label">6時間料金</span>' +
-    '<span class="ps-price">' + yen(six) + '〜</span>' +
-    '<span class="ps-note">' + escapeHtml(cheapest.name) +
+    '<span class="ps-label">24時間料金</span>' +
+    '<span class="ps-price">' + yen(cheapest.price24) + '〜</span>' +
+    '<span class="ps-note">' + escapeHtml(cheapestPlan.label) + '・' +
+    escapeHtml(cheapest.name) +
     '／距離料金は返却時精算・乗り放題オプションあり</span>';
   strip.hidden = false;
 }
@@ -663,14 +801,53 @@ function stepGallery(delta){
   gallery.index = (gallery.index + delta + n) % n;
   updateGallery();
 }
+function cheapestAvailable(list){
+  var best = null;
+  (list || []).forEach(function(car){
+    if (car.status !== "available") return;
+    if (!best || car.price24 < best.price24) best = car;
+  });
+  return best;
+}
+function renderPlans(){
+  var ids = enabledPlanIds();
+  $("planSection").hidden = ids.length <= 1;
+  var grid = $("planGrid");
+  grid.innerHTML = "";
+  ids.forEach(function(pid){
+    var plan = CONFIG.plans[pid];
+    var best = cheapestAvailable(pid === "omakase" ? CONFIG.categories : CONFIG.cars);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "plan";
+    btn.setAttribute("aria-pressed", selectedPlanId() === pid ? "true" : "false");
+    btn.innerHTML =
+      '<div class="pname">' + escapeHtml(plan.label) + '</div>' +
+      '<div class="slogan">' + escapeHtml(plan.slogan) + '</div>' +
+      '<div class="pdesc">' + escapeHtml(plan.desc) + '</div>' +
+      (best ? '<div class="pfrom">24時間 <b>' + yen(best.price24) +
+        '〜</b>（' + escapeHtml(best.name) + '）</div>' : "");
+    btn.addEventListener("click", function(){
+      state.planId = pid;
+      renderPlans(); renderCars(); renderPricingPlans(); updateSummary();
+    });
+    grid.appendChild(btn);
+  });
+}
 function renderCars(){
+  var omakase = selectedPlanId() === "omakase";
+  $("titleCars").textContent = omakase
+    ? (CONFIG.titles.types || "タイプを選ぶ") : CONFIG.titles.cars;
+  $("vehicleHint").textContent = omakase
+    ? "タイプを選んでください。実際の車種は同タイプの中からスタッフが用意します。料金はゲーム内マネー（仮設定）、距離料金は返却時精算・上限なしです。"
+    : "乗りたい車を車名で選んでください。料金はゲーム内マネー（仮設定）、距離料金は返却時精算・上限なしです。";
   var grid = $("carGrid");
   grid.innerHTML = "";
-  CONFIG.cars.forEach(function(car){
+  vehicleList().forEach(function(car){
     if (car.status === "hidden") return;
     var card = document.createElement("div");
     card.className = "car" + (car.status === "available" ? "" : " off");
-    card.setAttribute("aria-pressed", state.carId === car.id ? "true" : "false");
+    var selectedId = omakase ? state.categoryId : state.carId;
+    card.setAttribute("aria-pressed", selectedId === car.id ? "true" : "false");
     if (car.status === "available") {
       card.tabIndex = 0;
       card.setAttribute("role", "button");
@@ -697,19 +874,22 @@ function renderCars(){
     var body = document.createElement("div");
     body.className = "body";
     body.innerHTML =
-      '<div class="cls">' + escapeHtml(car.cls) + '</div>' +
+      '<div class="cls">' + escapeHtml(car.cls || (omakase ? "おまかせタイプ" : "")) + '</div>' +
       '<div class="name">' + escapeHtml(car.name) + '</div>' +
       '<div class="spec">' + escapeHtml(car.spec) + '</div>' +
       '<span class="status' + (car.status === "available" ? "" : " off") + '">' +
         escapeHtml(CAR_STATUS_LABEL[car.status] || car.status) + '</span>' +
       '<div class="prices"><span class="p24">24時間</span> <b>' + yen(car.price24) + '</b><br>' +
-      '<span class="p6">6時間目安 ' + yen(round100(car.price24 * 0.4)) + '〜</span><br>' +
+      (CONFIG.pricingPlans.date.enabled
+        ? '<span class="p6">日付指定 ' + CONFIG.pricingPlans.date.minDays + '日間 ' +
+          yen(car.price24 * CONFIG.pricingPlans.date.minDays) + '〜</span><br>' : "") +
       '距離料金 ' + yen(car.distanceFee) + '/km（返却時精算）<br>' +
       '距離乗り放題 ' + yen(car.unlimitedFee) + '/日</div>';
     card.appendChild(body);
     function select(){
       if (car.status !== "available") return;
-      state.carId = car.id; renderCars(); renderDurations(); updateSummary();
+      if (omakase) state.categoryId = car.id; else state.carId = car.id;
+      renderCars(); renderPricingPlans(); updateSummary();
     }
     card.addEventListener("click", select);
     card.addEventListener("keydown", function(ev){
@@ -718,7 +898,8 @@ function renderCars(){
     });
     grid.appendChild(card);
   });
-  if (!grid.children.length) grid.innerHTML = '<p class="hint">現在表示できる車種がありません。</p>';
+  if (!grid.children.length) grid.innerHTML = '<p class="hint">現在表示できる' +
+    (omakase ? "タイプ" : "車種") + 'がありません。</p>';
 }
 function choiceButton(title, price, note, pressed, onClick){
   var btn = document.createElement("button");
@@ -730,20 +911,42 @@ function choiceButton(title, price, note, pressed, onClick){
   btn.addEventListener("click", onClick);
   return btn;
 }
-function renderDurations(){
-  var grid = $("durationGrid");
+function renderPricingPlans(){
+  var ids = enabledPricingPlanIds();
+  var grid = $("pricingPlanGrid");
   grid.innerHTML = "";
+  grid.hidden = ids.length <= 1;
   var car = selectedCar();
-  DURATIONS.forEach(function(dur){
-    grid.appendChild(choiceButton(dur.label,
-      car ? yen(timeFee(car, dur)) : "",
-      dur.id === "6h" ? "24時間料金の40％" : dur.id === "12h" ? "24時間料金の60％" : "",
-      state.durationId === dur.id,
-      function(){ state.durationId = dur.id; renderDurations(); updateSummary(); }));
+  ids.forEach(function(pid){
+    var pp = CONFIG.pricingPlans[pid];
+    var price = car
+      ? (pid === "date" ? yen(car.price24) + "/日" : yen(car.price24))
+      : "";
+    grid.appendChild(choiceButton(pp.label, price, pp.desc,
+      selectedPricingPlanId() === pid,
+      function(){
+        state.pricingPlanId = pid;
+        renderPricingPlans(); updateSummary();
+      }));
   });
-  var car2 = selectedCar();
-  $("unlimitedLabel").textContent = car2
-    ? "距離乗り放題オプションを付ける（" + yen(car2.unlimitedFee) + "/日・距離料金なし）"
+  var dateSelected = selectedPricingPlanId() === "date";
+  $("rentalDaysWrap").hidden = !dateSelected;
+  if (dateSelected) {
+    var sel = $("rentalDays");
+    var d = CONFIG.pricingPlans.date;
+    var cur = clampedRentalDays();
+    state.rentalDays = cur;
+    sel.innerHTML = "";
+    for (var n = d.minDays; n <= d.maxDays; n++) {
+      var o = document.createElement("option");
+      o.value = String(n);
+      o.textContent = n + "日間" + (car ? "（" + yen(car.price24 * n) + "）" : "");
+      if (n === cur) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+  $("unlimitedLabel").textContent = car
+    ? "距離乗り放題オプションを付ける（" + yen(car.unlimitedFee) + "/日・距離料金なし）"
     : "距離乗り放題オプションを付ける";
 }
 function renderCoverages(){
@@ -782,7 +985,7 @@ function renderCustomFields(){
   var section = $("customSection");
   section.hidden = !fields.length;
   $("agreementStep").textContent =
-    state.mode === "storage" ? "3" : (fields.length ? "7" : "6");
+    state.mode === "storage" ? "3" : (fields.length ? "8" : "7");
   var wrap = $("customFields");
   wrap.innerHTML = "";
   fields.forEach(function(f){
@@ -856,9 +1059,9 @@ function renderStorage(){
 }
 function updateReturnInfo(){
   var start = parseDateTime("startDate", "startTime");
-  var dur = selectedDuration();
   $("returnInfo").textContent = start
-    ? "返却予定：" + fmtDT(new Date(start.getTime() + dur.hours * 3600000)) + "（" + dur.label + "）"
+    ? "返却予定：" + fmtDT(new Date(start.getTime() + billedDays() * 86400000)) +
+      "（" + selectedPricingPlan().label + "・" + periodLabel() + "）"
     : "貸出日と貸出時刻を選んでください。";
   var sStart = parseDateTime("storageStartDate", "storageStartTime");
   var period = findById(STORAGE_PERIODS, state.storagePeriodId) || STORAGE_PERIODS[0];
@@ -876,14 +1079,18 @@ function updateSummary(){
   if (state.mode === "rental") {
     var c = rentalCalc();
     if (!c) {
-      html = '<p class="note">車種を選んでください。</p>';
+      html = '<p class="note">' + (selectedPlanId() === "omakase" ? "タイプ" : "車種") +
+        'を選んでください。</p>';
     } else {
       html = "<table>" +
-        summaryRow(c.car.name + "（" + c.dur.label + "）時間料金", yen(c.timeFee)) +
+        summaryRow("プラン", c.plan.label) +
+        summaryRow("料金プラン", c.pricingPlan.label + "（" + c.periodLabel + "）") +
+        summaryRow((c.planId === "omakase" ? "タイプ：" : "車種：") + c.car.name +
+          "（" + c.periodLabel + "）時間料金", yen(c.timeFee)) +
         (c.unlimited
-          ? summaryRow("距離乗り放題オプション（" + c.dur.days + "日分）", yen(c.unlimitedTotal))
+          ? summaryRow("距離乗り放題オプション（" + c.days + "日分）", yen(c.unlimitedTotal))
           : summaryRow("距離料金", yen(c.car.distanceFee) + "/km（返却時精算）")) +
-        summaryRow((c.cov ? c.cov.label : "補償オプション") + "（" + c.dur.days + "日分）", yen(c.coverageTotal)) +
+        summaryRow((c.cov ? c.cov.label : "補償オプション") + "（" + c.days + "日分）", yen(c.coverageTotal)) +
         c.customs.map(function(s){
           return s.field.type === "select"
             ? summaryRow(s.field.label + "：" + s.text, yen(s.fee))
@@ -912,7 +1119,7 @@ function updateSummary(){
   $("makeCopyBtn").textContent = CONFIG.accepting ? "予約文を作る" : "現在受付停止中（準備中）";
 }
 function renderAll(){
-  renderTitles(); renderNotice(); renderPriceStrip(); renderCars(); renderDurations();
+  renderTitles(); renderNotice(); renderPriceStrip(); renderPlans(); renderCars(); renderPricingPlans();
   renderCoverages(); renderPlaces(); renderCustomFields(); renderStorage(); updateSummary();
 }
 function setMode(mode){
@@ -922,7 +1129,7 @@ function setMode(mode){
   $("rentalPane").hidden = mode !== "rental";
   $("storagePane").hidden = mode !== "storage";
   $("agreementStep").textContent =
-    mode === "storage" ? "3" : ((CONFIG.customFields || []).length ? "7" : "6");
+    mode === "storage" ? "3" : ((CONFIG.customFields || []).length ? "8" : "7");
   $("copySection").hidden = true;
   setMsg("formMsg", "", "");
   updateSummary();
@@ -955,7 +1162,8 @@ function buildCopyText(){
   var lines = [];
   if (state.mode === "rental") {
     var c = rentalCalc();
-    if (!c) return { error:"車種を選んでください。" };
+    if (!c) return { error:(selectedPlanId() === "omakase" ? "タイプ" : "車種") +
+      "を選んでください。" };
     var start = parseDateTime("startDate", "startTime");
     if (!start) return { error:"貸出日と貸出時刻を選んでください。" };
     if (!state.place) return { error:"受け渡し場所を選んでください。" };
@@ -964,17 +1172,21 @@ function buildCopyText(){
         return { error:"「" + c.customs[ci].field.label + "」を入力してください。" };
       }
     }
-    var ret = new Date(start.getTime() + c.dur.hours * 3600000);
+    var ret = new Date(start.getTime() + c.days * 86400000);
     lines = [
       "【ワリヤスレンタカー 予約希望】",
       "ユーザー名/ID：" + userLine(),
-      "車種：" + c.car.name,
-      "利用時間：" + c.dur.label,
+      "プラン：" + c.plan.label + "（" + c.plan.slogan + "）",
+      c.planId === "omakase"
+        ? "タイプ：" + c.car.name + "（車種はスタッフおまかせ）"
+        : "車種：" + c.car.name,
+      "料金プラン：" + c.pricingPlan.label,
+      "利用期間：" + c.periodLabel,
       "貸出日時：" + fmtDT(start),
       "返却予定日時：" + fmtDT(ret),
       "時間料金：" + yen(c.timeFee),
       c.unlimited
-        ? "距離料金：距離乗り放題オプション付き（" + yen(c.car.unlimitedFee) + "/日 × " + c.dur.days + "日 = " + yen(c.unlimitedTotal) + "）"
+        ? "距離料金：距離乗り放題オプション付き（" + yen(c.car.unlimitedFee) + "/日 × " + c.days + "日 = " + yen(c.unlimitedTotal) + "）"
         : "距離料金：" + yen(c.car.distanceFee) + "/km（返却時に走行距離で精算・上限なし）",
       "補償オプション：" + (c.cov ? c.cov.label : "なし") + "（" + yen(c.coverageTotal) + "）",
       (c.unlimited ? "合計：" : "合計の目安（距離料金を除く）：") + yen(c.estimated),
@@ -1039,9 +1251,13 @@ function applyConfig(cfg, loaded){
     else if (f.type === "date") state.customValues[f.id] = "";
     else state.customValues[f.id] = { date:"", time:"10:00" };
   });
-  var firstAvailable = null;
-  CONFIG.cars.forEach(function(c){ if (!firstAvailable && c.status === "available") firstAvailable = c; });
-  state.carId = firstAvailable ? firstAvailable.id : "";
+  state.planId = enabledPlanIds().indexOf("omakase") !== -1 ? "omakase" : "specified";
+  state.pricingPlanId = enabledPricingPlanIds().indexOf("h24") !== -1 ? "h24" : "date";
+  state.rentalDays = CONFIG.pricingPlans.date.minDays;
+  var firstCar = cheapestAvailable(CONFIG.cars);
+  state.carId = firstCar ? firstCar.id : "";
+  var firstCat = cheapestAvailable(CONFIG.categories || []);
+  state.categoryId = firstCat ? firstCat.id : "";
   state.coverageId = CONFIG.coverages.length ? CONFIG.coverages[0].id : "";
   state.place = CONFIG.places[0] || "";
   state.storagePlace = CONFIG.places[0] || "";
@@ -1112,6 +1328,10 @@ function init(){
     $(id).addEventListener("change", updateSummary);
   });
   $("unlimited").addEventListener("change", updateSummary);
+  $("rentalDays").addEventListener("change", function(){
+    state.rentalDays = Number($("rentalDays").value) || CONFIG.pricingPlans.date.minDays;
+    updateSummary();
+  });
   $("openAgreementBtn").addEventListener("click", function(){
     agreementOpened = true;
     $("agreeCheck").disabled = false;
