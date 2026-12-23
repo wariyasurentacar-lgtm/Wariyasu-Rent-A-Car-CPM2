@@ -482,6 +482,16 @@ function selectedPlan(){ return CONFIG.plans[selectedPlanId()]; }
 function vehicleList(){
   return selectedPlanId() === "omakase" ? (CONFIG.categories || []) : CONFIG.cars;
 }
+/* お客さん向け表示の並び替え：空車を上に、貸出中・整備中を下に。
+   各グループ内は管理画面で設定した順番のまま。保存済みの順番自体は変えない。 */
+function sortedForDisplay(list){
+  var available = [], unavailable = [];
+  (list || []).forEach(function(car){
+    if (car.status === "available") available.push(car);
+    else unavailable.push(car);
+  });
+  return available.concat(unavailable);
+}
 function selectedCar(){
   return selectedPlanId() === "omakase"
     ? findById(CONFIG.categories || [], state.categoryId)
@@ -712,7 +722,7 @@ function renderCars(){
     : "乗りたい車を車名で選んでください。料金はゲーム内マネー（仮設定）、距離料金は返却時精算・上限なしです。";
   var grid = $("carGrid");
   grid.innerHTML = "";
-  vehicleList().forEach(function(car){
+  sortedForDisplay(vehicleList()).forEach(function(car){
     if (car.status === "hidden") return;
     var card = document.createElement("div");
     card.className = "car" + (car.status === "available" ? "" : " off");
@@ -842,7 +852,7 @@ function renderStepper(){
   });
   if ($("wizardBackBtn")) {
     $("wizardBackBtn").disabled = false;
-    $("wizardBackBtn").textContent = "戻る";
+    $("wizardBackBtn").textContent = state.wizardStep <= 1 ? "‹ トップへ戻る" : "‹ 戻る";
   }
   if ($("wizardNextBtn")) $("wizardNextBtn").hidden = state.wizardStep >= 5;
 }
@@ -1013,7 +1023,7 @@ function renderShowcase(){
   $("showcaseOmakase").setAttribute("aria-pressed", omakase ? "true" : "false");
   $("showcaseSpecified").hidden = !CONFIG.plans.specified.enabled;
   $("showcaseOmakase").hidden = !CONFIG.plans.omakase.enabled;
-  var list = omakase ? (CONFIG.categories || []) : CONFIG.cars;
+  var list = sortedForDisplay(omakase ? (CONFIG.categories || []) : CONFIG.cars);
   var grid = $("showcaseGrid"); grid.innerHTML = "";
   list.forEach(function(car){
     if (car.status === "hidden") return;
