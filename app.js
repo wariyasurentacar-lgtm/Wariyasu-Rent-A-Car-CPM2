@@ -671,6 +671,64 @@ function stepGallery(delta){
   gallery.index = (gallery.index + delta + n) % n;
   updateGallery();
 }
+var detailState = { car:null, onSelect:null };
+function openCarDetail(car, omakase, onSelect, selectLabel){
+  detailState.car = car; detailState.onSelect = onSelect;
+  $("carDetailCls").textContent = car.cls || (omakase ? "おまかせタイプ" : "");
+  $("carDetailName").textContent = car.name;
+  $("carDetailSpec").textContent = car.spec || "";
+  $("carDetailSpec").hidden = !car.spec;
+  var wrap = $("carDetailImgWrap"), img = $("carDetailImg"), thumbs = $("carDetailThumbs");
+  thumbs.innerHTML = "";
+  if (car.images && car.images.length) {
+    wrap.hidden = false;
+    img.src = car.images[0]; img.alt = car.name;
+    $("carDetailImgCount").textContent = car.images.length > 1 ? "画像" + car.images.length + "枚・タップで拡大" : "タップで拡大";
+    car.images.forEach(function(src, i){
+      var t = document.createElement("button");
+      t.type = "button"; t.className = "detail-thumb" + (i === 0 ? " on" : "");
+      var ti = document.createElement("img"); ti.src = src; ti.alt = ""; ti.loading = "eager";
+      t.appendChild(ti);
+      t.addEventListener("click", function(){
+        img.src = src;
+        thumbs.querySelectorAll(".detail-thumb").forEach(function(x){ x.classList.remove("on"); });
+        t.classList.add("on");
+      });
+      thumbs.appendChild(t);
+    });
+    thumbs.hidden = car.images.length <= 1;
+  } else { wrap.hidden = true; thumbs.hidden = true; }
+  $("carDetailMeta").innerHTML =
+    '<span class="status' + (car.status === "available" ? " available" : " off") + '">' +
+      escapeHtml(CAR_STATUS_LABEL[car.status] || car.status) + '</span>' +
+    '<div class="detail-prices"><span class="p24">24時間</span> <b>' + yen(car.price24) + '</b>〜<br>' +
+    '距離料金 ' + yen(car.distanceFee) + '/km（返却時精算・上限なし）<br>' +
+    '距離乗り放題 ' + yen(car.unlimitedFee) + '/日</div>';
+  var btn = $("carDetailSelectBtn");
+  btn.textContent = car.status === "available" ? (selectLabel || "この車を選ぶ")
+    : (CAR_STATUS_LABEL[car.status] || "受付不可");
+  btn.disabled = car.status !== "available" ||
+    (document.body && document.body.getAttribute("data-page") === "top" && !CONFIG.accepting);
+  if (btn.disabled && car.status === "available") btn.textContent = "現在受付停止中";
+  var dlg = $("carDetailDialog");
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "");
+}
+function closeCarDetail(){
+  var dlg = $("carDetailDialog");
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.removeAttribute("open");
+}
+function detailButton(car, omakase, onSelect, selectLabel){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "detail-btn"; b.textContent = "詳細";
+  b.setAttribute("aria-label", car.name + "の詳細を見る");
+  b.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    openCarDetail(car, omakase, onSelect, selectLabel);
+  });
+  return b;
+}
 function cheapestAvailable(list){
   var best = null;
   (list || []).forEach(function(car){
@@ -712,6 +770,17 @@ function specChips(spec){
     return '<span class="spec-chip">' + escapeHtml(p) + '</span>';
   }).join("") + '</div>';
 }
+function carPriceLines(car){
+  return '<div class="prices price-lines">' +
+    '<div class="price-line"><span>1km</span><b>' + yen(car.distanceFee) + '</b></div>' +
+    '<div class="price-line"><span>24時間</span><b>' + yen(car.price24) + '</b></div></div>';
+}
+function statusOverlay(car){
+  var b=document.createElement("span");
+  b.className="status-overlay"+(car.status==="available"?" available":" off");
+  b.textContent=CAR_STATUS_LABEL[car.status]||car.status;
+  return b;
+}
 function renderCars(){
   if (!$("carGrid")) return;
   var omakase = selectedPlanId() === "omakase";
@@ -741,7 +810,7 @@ function renderCars(){
       thumb.appendChild(img);
       var badge = document.createElement("span");
       badge.className = "img-count";
-      badge.textContent = "画像" + car.images.length + "枚・タップで拡大";
+      badge.textContent = car.images.length > 1 ? "画像" + car.images.length + "枚" : "拡大";
       thumb.appendChild(badge);
       thumb.addEventListener("click", function(ev){
         ev.stopPropagation();
@@ -750,27 +819,24 @@ function renderCars(){
     } else {
       thumb.textContent = "画像なし";
     }
+    thumb.appendChild(statusOverlay(car));
+    if (selectedId === car.id) {
+      var chk = document.createElement("span");
+      chk.className = "selected-check"; chk.textContent = "✓";
+      thumb.appendChild(chk);
+    }
     card.appendChild(thumb);
     var body = document.createElement("div");
     body.className = "body";
     body.innerHTML =
-      '<div class="cls">' + escapeHtml(car.cls || (omakase ? "おまかせタイプ" : "")) + '</div>' +
-      '<div class="name">' + escapeHtml(car.name) + '</div>' +
-      specChips(car.spec) +
-      '<span class="status' + (car.status === "available" ? " available" : " off") + '">' +
-        escapeHtml(CAR_STATUS_LABEL[car.status] || car.status) + '</span>' +
-      '<div class="prices"><span class="p24">24時間</span> <b>' + yen(car.price24) + '</b><br>' +
-      (CONFIG.pricingPlans.date.enabled
-        ? '<span class="p6">日付指定 ' + CONFIG.pricingPlans.date.minDays + '日間 ' +
-          yen(car.price24 * CONFIG.pricingPlans.date.minDays) + '〜</span><br>' : "") +
-      '距離料金 ' + yen(car.distanceFee) + '/km（返却時精算）<br>' +
-      '距離乗り放題 ' + yen(car.unlimitedFee) + '/日</div>';
+      '<div class="name">' + escapeHtml(car.name) + '</div>' + carPriceLines(car);
     card.appendChild(body);
     function select(){
       if (car.status !== "available") return;
       if (omakase) state.categoryId = car.id; else state.carId = car.id;
       renderCars(); renderPricingPlans(); updateSummary();
     }
+    body.appendChild(detailButton(car, omakase, function(){ select(); }, "この車を選ぶ"));
     card.addEventListener("click", select);
     card.addEventListener("keydown", function(ev){
       if (ev.target !== card) return;
@@ -1037,33 +1103,29 @@ function renderShowcase(){
       thumb.appendChild(img);
       var badge = document.createElement("span");
       badge.className = "img-count";
-      badge.textContent = "画像" + car.images.length + "枚・タップで拡大";
+      badge.textContent = car.images.length > 1 ? "画像" + car.images.length + "枚" : "拡大";
       thumb.appendChild(badge);
       thumb.addEventListener("click", function(){ openGallery(car, 0); });
     } else thumb.textContent = "画像なし";
+    thumb.appendChild(statusOverlay(car));
     card.appendChild(thumb);
     var body = document.createElement("div");
     body.className = "body";
     body.innerHTML =
-      '<div class="cls">' + escapeHtml(car.cls || (omakase ? "おまかせタイプ" : "")) + '</div>' +
-      '<div class="name">' + escapeHtml(car.name) + '</div>' +
-      specChips(car.spec) +
-      '<span class="status' + (car.status === "available" ? " available" : " off") + '">' +
-        escapeHtml(CAR_STATUS_LABEL[car.status] || car.status) + '</span>' +
-      '<div class="prices"><span class="p24">24時間</span> <b>' + yen(car.price24) + '</b>〜<br>' +
-      '距離料金 ' + yen(car.distanceFee) + '/km（返却時精算）<br>' +
-      '距離乗り放題 ' + yen(car.unlimitedFee) + '/日</div>';
+      '<div class="name">' + escapeHtml(car.name) + '</div>' + carPriceLines(car);
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "btn btn-main reserve-btn";
     btn.textContent = car.status === "available" ? "この車で予約する" : (CAR_STATUS_LABEL[car.status] || "受付不可");
     btn.disabled = car.status !== "available" || !CONFIG.accepting;
     if (!CONFIG.accepting && car.status === "available") btn.textContent = "現在受付停止中";
-    btn.addEventListener("click", function(){
+    function goThisCar(){
       state.planId = omakase ? "omakase" : "specified";
       if (omakase) state.categoryId = car.id; else state.carId = car.id;
       saveConditions(2);
       goReserve(2);
-    });
+    }
+    btn.addEventListener("click", goThisCar);
+    body.appendChild(detailButton(car, omakase, goThisCar, "この車で予約する"));
     body.appendChild(btn);
     card.appendChild(body);
     grid.appendChild(card);
@@ -1665,6 +1727,20 @@ function init(){
     var url = "https://line.me/R/share?text=" + encodeURIComponent(text);
     var win = window.open(url, "_blank");
     if (!win) location.href = url;
+  });
+
+  /* 車種詳細ポップアップ（両ページ共通） */
+  on("carDetailClose", "click", closeCarDetail);
+  on("carDetailDialog", "click", function(ev){
+    if (ev.target === $("carDetailDialog")) closeCarDetail();
+  });
+  on("carDetailSelectBtn", "click", function(){
+    var fn = detailState.onSelect;
+    closeCarDetail();
+    if (fn) fn();
+  });
+  on("carDetailImgWrap", "click", function(){
+    if (detailState.car) openGallery(detailState.car, 0);
   });
 
   /* 画像ギャラリー（両ページ共通） */

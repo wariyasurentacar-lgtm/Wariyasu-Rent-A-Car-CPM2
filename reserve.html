@@ -6,7 +6,7 @@
 <title>ご予約 | ワリヤスレンタカー</title>
 <meta name="description" content="ワリヤスレンタカーの予約ページ。条件・車種・オプションを選んで予約文を作成できます。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffcd00'/%3E%3Ccircle cx='32' cy='10' r='3.5' fill='%23232323'/%3E%3Cpolyline points='10,21 21,52 32,32 43,52 54,21' fill='none' stroke='%23e10012' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=020">
+<link rel="stylesheet" href="style.css?v=022">
 </head>
 <body data-page="reserve">
 <div id="loading" role="status" aria-live="polite">
@@ -220,6 +220,24 @@
   </div>
 </dialog>
 
+<dialog id="carDetailDialog" aria-label="車種の詳細">
+  <div class="dialog-body detail-body">
+    <button type="button" class="detail-close" id="carDetailClose" aria-label="閉じる">×</button>
+    <div class="detail-cls" id="carDetailCls"></div>
+    <h3 class="detail-name" id="carDetailName"></h3>
+    <div class="detail-img-wrap" id="carDetailImgWrap">
+      <img class="detail-img" id="carDetailImg" alt="" loading="eager">
+      <span class="img-count" id="carDetailImgCount"></span>
+    </div>
+    <div class="detail-thumbs" id="carDetailThumbs"></div>
+    <p class="detail-spec" id="carDetailSpec"></p>
+    <div class="detail-meta" id="carDetailMeta"></div>
+    <div class="dialog-actions detail-actions">
+      <button type="button" class="btn btn-main" id="carDetailSelectBtn">この車を選ぶ</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="imageDialog" aria-label="車種画像の拡大表示">
   <div class="dialog-body">
     <p class="gallery-name" id="galleryName"></p>
@@ -233,7 +251,7 @@
   </div>
 </dialog>
 
-<script src="app.js?v=020"></script>
+<script src="app.js?v=022"></script>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
