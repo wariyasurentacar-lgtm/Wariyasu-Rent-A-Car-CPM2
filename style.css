@@ -662,3 +662,35 @@ body.is-pc .related-banner-in{max-width:1180px}
   .related-banner-text{font-size:.74rem}
   .related-banner-btn{font-size:.85rem;padding:7px 13px}
 }
+
+/* ===== v0.19 スマホ：入力欄が右へはみ出す問題の修正 =====
+   iOSの日付・時刻・選択欄は中身の最小幅が大きく、グリッドの列を
+   押し広げてカードの右端を超えていた。列と入力欄の両方に
+   「縮んでよい」指定を入れて、カード内に収める。 */
+html,body{overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+input,select,textarea,button{max-width:100%}
+input[type="text"],input[type="date"],input[type="time"],input[type="datetime-local"],
+input[type="number"],input[type="email"],input[type="tel"],select,textarea{
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;text-align:left}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.row2>*{min-width:0}
+.plan-grid,.choice-grid,.option-grid,.car-grid,.store-grid,.seg{min-width:0}
+.plan-grid>*,.choice-grid>*,.option-grid>*,.car-grid>*,.store-grid>*,.seg>*{min-width:0}
+section.card,.search-card,.wizard-page,.wizard-body{max-width:100%;min-width:0}
+section.card{overflow:hidden}
+.quick-time{max-width:100%}
+.quick-time-btn{min-width:0;box-sizing:border-box}
+@media (max-width:560px){
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .choice-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .quick-time-btn{flex:1 1 calc(50% - 4px)}
+  .quick-more{flex:1 1 100%}
+}
+body.is-mobile .row2{grid-template-columns:minmax(0,1fr)}
+body.is-mobile .choice-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.is-mobile .quick-time-btn{flex:1 1 calc(50% - 4px)}
+body.is-mobile .quick-more{flex:1 1 100%}
