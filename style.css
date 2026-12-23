@@ -645,3 +645,20 @@ body.is-mobile[data-page="reserve"] .wizard-nav #wizardNextBtn{flex:0 0 auto;wid
 .main-nav a.ext-link{white-space:nowrap}
 .footer-ext{margin:0 0 8px}
 .footer-ext a{font-weight:800;color:var(--theme-ink);text-decoration:none}
+
+/* ===== v0.18 関連サービスバナー（トップのみ・コンパクト1行） ===== */
+.related-banner{background:#101a2e;color:#fff}
+.related-banner-in{max-width:1080px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;min-height:52px;box-sizing:border-box}
+body.is-pc .related-banner-in{max-width:1180px}
+.related-banner-text{font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#cbd5e1;white-space:nowrap}
+.related-banner-btn{display:inline-flex;align-items:center;gap:6px;background:#ffcd00;color:#1a1a1a;
+  font-weight:900;font-size:.92rem;text-decoration:none;border-radius:999px;padding:8px 18px;
+  white-space:nowrap;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.related-banner-btn:hover{background:#ffd83d}
+.related-banner-btn:active{transform:translateY(1px)}
+@media (max-width:560px){
+  .related-banner-in{padding:7px 12px;min-height:48px;gap:8px}
+  .related-banner-text{font-size:.74rem}
+  .related-banner-btn{font-size:.85rem;padding:7px 13px}
+}
