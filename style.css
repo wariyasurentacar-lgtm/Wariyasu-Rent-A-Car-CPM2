@@ -694,3 +694,101 @@ body.is-mobile .row2{grid-template-columns:minmax(0,1fr)}
 body.is-mobile .choice-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 body.is-mobile .quick-time-btn{flex:1 1 calc(50% - 4px)}
 body.is-mobile .quick-more{flex:1 1 100%}
+
+/* ===== v0.20 予約ページのはみ出し再修正＋全体を若干小さめに =====
+   予約ページだけ直らなかった原因:
+   .wizard-page は display:flex（縦並び）で、その子要素
+   （.wizard-head / .wizard-body / .wizard-nav）は初期値では
+   「中身の最小幅より縮めない」ため、iOSの日付・時刻欄や
+   ステップ表示の最小幅に押し広げられて右へはみ出していた。
+   トップの検索カードは通常のブロック配置だったので v0.19 で直った。
+   ここでは予約ページの全階層に min-width:0 を効かせる。 */
+.wizard-page,.wizard-page>*{min-width:0;max-width:100%}
+.wizard-head,.wizard-body,.wizard-nav,.wizard-step{min-width:0;max-width:100%}
+.wizard-body section.card{min-width:0;max-width:100%}
+.stepper{min-width:0;max-width:100%}
+.stepper button{min-width:0;overflow:hidden}
+.stepper button .sn{white-space:nowrap}
+.wizard-head-row{min-width:0;max-width:100%}
+.wizard-head-row h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-page="reserve"] input,body[data-page="reserve"] select,
+body[data-page="reserve"] textarea{display:block;width:100%;max-width:100%;min-width:0}
+body[data-page="reserve"] .row2,body[data-page="reserve"] .choice-grid,
+body[data-page="reserve"] .plan-grid,body[data-page="reserve"] .car-grid,
+body[data-page="reserve"] .option-grid{min-width:0;max-width:100%}
+body[data-page="reserve"] .quick-time{min-width:0;max-width:100%}
+body[data-page="reserve"] .summary-bar-main{min-width:0}
+body[data-page="reserve"] .confirm-table{table-layout:fixed}
+body[data-page="reserve"] .confirm-table th,
+body[data-page="reserve"] .confirm-table td{overflow-wrap:anywhere}
+
+/* --- 全体を若干小さめに（情報量とゆとりの両立） --- */
+body{font-size:15.5px;line-height:1.58}
+section.card{padding:17px;margin-bottom:14px}
+section.card h2{font-size:1.08rem}
+.hint{font-size:.85rem}
+label.flabel{font-size:.88rem;margin-top:10px}
+input[type="text"],input[type="date"],input[type="time"],select,textarea{
+  min-height:44px;padding:9px 11px}
+.btn{min-height:48px;padding:12px 18px;font-size:1rem}
+.btn-line{min-height:54px;font-size:1.08rem}
+.seg button,.showcase-tabs button{min-height:44px}
+.page-section{padding:30px 0 8px}
+.page-section>h2{font-size:1.32rem}
+.hero h1{font-size:clamp(1.9rem,5.4vw,2.8rem)}
+.hero .catch{font-size:clamp(1.05rem,3.2vw,1.35rem)}
+.car .prices b{font-size:1.5rem}
+.stepper button{min-height:44px}
+.wizard-head{padding:13px 18px 9px}
+.wizard-body{padding:15px 18px 6px}
+
+body.is-mobile{font-size:15px;line-height:1.55}
+body.is-mobile .logo-svg{height:36px}
+body.is-mobile .topbar-in{padding:6px 10px}
+body.is-mobile .menu-btn{min-height:40px;padding:7px 14px;font-size:.92rem}
+body.is-mobile section.card{padding:14px 13px;margin-bottom:12px}
+body.is-mobile section.card h2{font-size:1.02rem}
+body.is-mobile .hint{font-size:.83rem;margin-bottom:9px}
+body.is-mobile label.flabel{font-size:.86rem;margin:9px 0 3px}
+body.is-mobile input[type="text"],body.is-mobile input[type="date"],
+body.is-mobile input[type="time"],body.is-mobile select{
+  min-height:44px;padding:9px 11px;font-size:16px}
+body.is-mobile textarea{font-size:16px}
+body.is-mobile .btn{min-height:48px;font-size:1rem;padding:11px 16px}
+body.is-mobile .seg button{min-height:44px;font-size:.92rem}
+body.is-mobile .quick-time{gap:7px;margin:8px 0 11px}
+body.is-mobile .quick-time-btn{min-height:42px;padding:7px 10px;font-size:.94rem}
+body.is-mobile .showcase-tabs button{min-height:44px}
+body.is-mobile .car .reserve-btn{min-height:48px}
+body.is-mobile #lineShareBtn{min-height:52px;font-size:1.05rem}
+body.is-mobile #copyBtn{min-height:46px}
+body.is-mobile .page-section{padding:24px 0 6px}
+body.is-mobile .page-section>h2{font-size:1.2rem}
+body.is-mobile .page-section>.lead{font-size:.9rem;margin-bottom:12px}
+body.is-mobile[data-page="top"] .hero h1{font-size:1.5rem}
+body.is-mobile[data-page="top"] .hero .catch{font-size:.96rem}
+body.is-mobile[data-page="top"] .hero .sub{font-size:.82rem;line-height:1.52}
+body.is-mobile[data-page="top"] .price-strip .ps-price{font-size:1.22rem}
+body.is-mobile[data-page="top"] .search-card{padding:13px 13px 14px}
+body.is-mobile[data-page="top"] .search-card h2{font-size:1.08rem}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-head{padding:7px 11px 6px;top:52px}
+body.is-mobile[data-page="reserve"] .wizard-back-btn{min-height:36px;padding:4px 11px;font-size:.82rem}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-head h3{font-size:.94rem}
+body.is-mobile[data-page="reserve"] .stepper{margin-top:6px;gap:3px}
+body.is-mobile[data-page="reserve"] .stepper button{min-height:36px;font-size:.63rem;padding:4px 1px}
+body.is-mobile[data-page="reserve"] .stepper button .sn{font-size:.57rem}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-body{padding:9px 9px 6px}
+body.is-mobile[data-page="reserve"] .wizard-body section.card{padding:13px 12px;margin-bottom:11px}
+body.is-mobile[data-page="reserve"] .wizard-body section.card h2{font-size:1rem;margin-bottom:6px}
+body.is-mobile[data-page="reserve"] .wizard-nav .btn{min-height:46px;height:46px}
+body.is-mobile[data-page="reserve"] .wizard-nav #wizardNextBtn{width:132px;min-width:132px;font-size:.95rem}
+body.is-mobile .mobile-action-bar{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+body.is-mobile .mobile-action-bar .mab-reserve{padding:12px 6px;font-size:1rem}
+body.is-mobile .mobile-action-bar a{padding:10px 2px;font-size:.9rem}
+body.is-mobile .related-banner-in{min-height:44px;padding:6px 11px}
+@media (max-width:560px){
+  body{font-size:15px}
+  section.card{padding:14px 13px}
+  input[type="text"],input[type="date"],input[type="time"],select{min-height:44px;font-size:16px}
+  .btn{min-height:48px}
+}
