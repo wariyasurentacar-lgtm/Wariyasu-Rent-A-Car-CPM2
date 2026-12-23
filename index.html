@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワリヤスレンタカー | CPM2用レンタカー・車両お預かり</title>
-<meta name="description" content="CPM2用レンタカー「ワリヤスレンタカー」。格安じゃない。でも、割安。時間料金＋距離料金、距離乗り放題オプション、車両お預かりサービス。">
+<title>ワリヤスレンタカー | CPM2用レンタカー・車両点検・チューニング</title>
+<meta name="description" content="CPM2用レンタカー「ワリヤスレンタカー」。格安じゃない。でも、割安。時間料金＋距離料金、距離乗り放題オプション、車両点検・チューニングサービス。">
 <style>
 /* ===== テーマカラー（ここを変えると全体の配色が変わります） =====
    現在は黄色＋赤基調。別の配色にするときは下の変数だけ差し替えてください。 */
@@ -53,6 +53,7 @@ header.hero{background:linear-gradient(135deg,#ffe14d 0%,var(--theme-yellow) 55%
 .banner-setup{background:var(--theme-yellow-pale);border:2px dashed var(--theme-muted);border-radius:var(--radius);
   padding:12px 16px;margin:0 0 16px;font-size:.92rem}
 .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.mode-tabs.single{grid-template-columns:1fr}
 .mode-tabs button{appearance:none;border:3px solid var(--theme-line);background:var(--theme-card);
   border-radius:var(--radius);padding:16px 8px;font-size:1.15rem;font-weight:800;
   color:var(--theme-muted);cursor:pointer;font-family:inherit}
@@ -194,7 +195,7 @@ footer{text-align:center;color:var(--theme-muted);font-size:.88rem;padding:10px 
     <span class="badge">CPM2用レンタカー</span>
     <h1>ワリヤスレンタカー</h1>
     <p class="catch">格安じゃない。でも、割安。</p>
-    <p class="sub">時間料金＋距離料金のタイムズ方式。距離上限なし、乗り放題オプションあり。車両お預かりもやってます。</p>
+    <p class="sub">時間料金＋距離料金のタイムズ方式。距離上限なし、乗り放題オプションあり。車両点検・チューニングもやってます。</p>
     <div id="priceStrip" class="price-strip" hidden></div>
     <img id="heroImg" class="hero-img" alt="" hidden>
   </div>
@@ -207,7 +208,7 @@ footer{text-align:center;color:var(--theme-muted);font-size:.88rem;padding:10px 
 
   <div class="mode-tabs" role="tablist" aria-label="サービスの切り替え">
     <button type="button" id="tabRental" role="tab" aria-selected="true">レンタカー<small>時間＋距離料金・乗り放題あり</small></button>
-    <button type="button" id="tabStorage" role="tab" aria-selected="false">車両お預かり<small>ガレージ枠の節約に</small></button>
+    <button type="button" id="tabTuning" role="tab" aria-selected="false"><span id="tabTuningLabel">車両点検・チューニング</span><small>改造後のエラー相談に</small></button>
   </div>
 
   <section class="card">
@@ -285,27 +286,34 @@ footer{text-align:center;color:var(--theme-muted);font-size:.88rem;padding:10px 
     </section>
   </div>
 
-  <div id="storagePane" hidden>
+  <div id="tuningPane" hidden>
     <section class="card">
-      <h2><span class="step">2</span><span id="titleStorage">車両お預かり</span></h2>
-      <p class="hint" id="storageHint"></p>
-      <label class="flabel" for="storageCarName">預ける車の車種名</label>
-      <input type="text" id="storageCarName" maxlength="60" placeholder="例：トヨタ スープラ">
-      <label class="flabel">預かり期間</label>
-      <div id="storagePeriodGrid" class="choice-grid"></div>
+      <h2><span class="step">2</span><span id="titleTuning">車両点検・チューニング</span></h2>
+      <p class="hint" id="tuningDesc"></p>
+      <div id="tuningFeeBox" class="hint"></div>
+      <label class="flabel" for="tuningCarName">車種（必須）</label>
+      <input type="text" id="tuningCarName" maxlength="60" placeholder="例：ホンダ シビック EK9">
+      <label class="flabel" for="tuningError">エラー内容（必須）</label>
+      <textarea id="tuningError" rows="3" maxlength="500" placeholder="例：改造後にエンジンチェックランプが点灯し、エラーメッセージが出る"></textarea>
+      <label class="flabel" for="tuningMods">やった改造内容</label>
+      <textarea id="tuningMods" rows="3" maxlength="500" placeholder="例：ECU・ターボ・吸排気を交換した"></textarea>
+      <label class="flabel" for="tuningRequest">希望・相談内容</label>
+      <textarea id="tuningRequest" rows="3" maxlength="500" placeholder="例：エラーを消して、普通に走れるようにしてほしい"></textarea>
+      <label class="flabel" for="tuningBudget">予算上限（任意・円）</label>
+      <input type="text" id="tuningBudget" maxlength="20" inputmode="numeric" placeholder="例：100000">
       <div class="row2">
         <div>
-          <label class="flabel" for="storageStartDate">お預かり開始日</label>
-          <input type="date" id="storageStartDate">
+          <label class="flabel" for="tuningDate">希望日</label>
+          <input type="date" id="tuningDate">
         </div>
         <div>
-          <label class="flabel" for="storageStartTime">開始時刻（30分単位）</label>
-          <select id="storageStartTime"></select>
+          <label class="flabel" for="tuningTime">希望時刻（30分単位）</label>
+          <select id="tuningTime"></select>
         </div>
       </div>
-      <p class="hint" id="storageReturnInfo" style="margin-top:10px"></p>
       <label class="flabel">受け渡し場所</label>
-      <div id="storagePlaceGrid" class="choice-grid"></div>
+      <div id="tuningPlaceGrid" class="choice-grid"></div>
+      <p class="hint" id="tuningNotes" style="margin-top:10px"></p>
     </section>
   </div>
 
@@ -326,8 +334,8 @@ footer{text-align:center;color:var(--theme-muted);font-size:.88rem;padding:10px 
   <p class="msg" id="formMsg" role="status"></p>
 
   <section class="card" id="copySection" hidden style="margin-top:16px">
-    <h2>予約文</h2>
-    <p class="hint">下の文をコピーして、スタッフへそのまま送ってください。スタッフの「予約確定」の返信で予約成立です。</p>
+    <h2 id="copyHeading">予約文</h2>
+    <p class="hint" id="copyHint">下の文をコピーして、スタッフへそのまま送ってください。スタッフの「予約確定」の返信で予約成立です。</p>
     <textarea class="copy-box" id="copyText" readonly></textarea>
     <div style="height:10px"></div>
     <button type="button" class="btn btn-main" id="copyBtn">予約文をコピーする</button>
@@ -389,7 +397,10 @@ var DEFAULT_CONFIG = {
   notice: "準備中です。正式な受付開始までお待ちください。",
   accepting: false,
   heroImage: "",
-  storageDailyRate: 5000,
+  tuning: { enabled:true, title:"車両点検・チューニング",
+    description:"改造した後にエラーメッセージやチェックランプが出た車両の点検・チューニングを行います。料金は、かかった費用（実費）＋工賃です。作業前に見積もりを提示し、承認後に作業します。予算上限を超える場合は事前に相談します。",
+    laborSimple:8083, laborComplex:80830,
+    notes:"工賃は、簡単なものと、時間や手間がかかるもので変わります。どちらになるかは点検後に見積もりでお知らせします。" },
   plans: {
     omakase: { enabled:true, label:"おまかせプラン",
       slogan:"車種がおまかせの代わりにワリヤス！",
@@ -444,21 +455,16 @@ var DEFAULT_CONFIG = {
   customFields: [],
   titles: { plan:"プランを選ぶ", types:"タイプを選ぶ", cars:"車種を選ぶ",
             user:"ユーザー名・ID", duration:"料金プランと日時",
-            coverage:"補償オプション", options:"オプション", place:"受け渡し場所", storage:"車両お預かり",
+            coverage:"補償オプション", options:"オプション", place:"受け渡し場所",
             custom:"追加項目" },
   agreement: {
     title: "ワリヤスレンタカー 利用同意書",
-    body: "第1条（サービスの性質）\n本同意書は、ゲーム（CPM2）内の架空レンタカー「ワリヤスレンタカー」のレンタルおよび車両お預かりに関する取り決めです。料金はすべてゲーム内マネーで支払うものとし、現実のお金・個人情報は一切扱いません。予約は、予約文へのスタッフの「予約確定」の返信をもって成立します。\n\n第2条（料金と距離精算）\nレンタカー料金は「時間料金＋距離料金」です。距離料金は、返却時に貸出時からの走行距離（オドメーターの差）に1kmあたりの単価を掛けて精算します。走行距離に上限はありません。距離乗り放題オプションを付けた場合は、距離料金はかかりません。貸出時と返却時に、スタッフと一緒にオドメーターのスクリーンショットを残してください。おまかせプランでは、選んだタイプの中で実際に貸し出す車種はスタッフが決めます。\n\n第3条（返却遅延・延長）\n延長を希望する場合は、返却予定時刻の前までにスタッフへ相談してください。無断の返却遅延があった場合は、遅延した時間に応じた追加の時間料金（仮設定）が発生する場合があります。連絡が取れない状態が続く場合、次回以降の貸し出しをお断りすることがあります。\n\n第4条（事故・破損）\n利用中に事故・接触・破損が発生した場合は、その場でスタッフへ連絡してください。修理費の自己負担は、選択した補償オプションの内容によります。連絡のないまま返却された破損は、返却時の確認で発見された時点で自己負担の対象となります。\n\n第5条（禁止行為）\n借りた車両の無断転貸・売却、スタッフに無断での改造やバイナル・カラーの変更、故意の破損、他のプレイヤーへの迷惑行為への使用は禁止します。禁止行為が確認された場合、利用は即時終了となり、修理・原状回復の費用は自己負担となります。\n\n第6条（車両お預かり）\nお預かりした車両は、スタッフが勝手に使用・売却・改造することはありません。お預かり期間中でも、連絡いただければ返却の相談に応じます。期間を過ぎても連絡がない場合は、延長料金（仮設定）が発生する場合があります。お預かり開始時と返却時に、車両の状態を一緒に確認します。\n\n第7条（キャンセル）\n利用開始前までに連絡いただければ、キャンセル料金はかかりません。無断キャンセルが続く場合、次回以降の予約をお断りすることがあります。\n\n第8条（その他）\n車種・料金・各オプションの内容は仮設定であり、スタッフの確認により変更される場合があります。本同意書は、ゲームを楽しむための目安として、双方が気持ちよく遊べるよう運用します。",
+    body: "第1条（サービスの性質）\n本同意書は、ゲーム（CPM2）内の架空レンタカー「ワリヤスレンタカー」のレンタルおよび車両点検・チューニングに関する取り決めです。料金はすべてゲーム内マネーで支払うものとし、現実のお金・個人情報は一切扱いません。予約は、予約文へのスタッフの「予約確定」の返信をもって成立します。\n\n第2条（料金と距離精算）\nレンタカー料金は「時間料金＋距離料金」です。距離料金は、返却時に貸出時からの走行距離（オドメーターの差）に1kmあたりの単価を掛けて精算します。走行距離に上限はありません。距離乗り放題オプションを付けた場合は、距離料金はかかりません。貸出時と返却時に、スタッフと一緒にオドメーターのスクリーンショットを残してください。おまかせプランでは、選んだタイプの中で実際に貸し出す車種はスタッフが決めます。\n\n第3条（返却遅延・延長）\n延長を希望する場合は、返却予定時刻の前までにスタッフへ相談してください。無断の返却遅延があった場合は、遅延した時間に応じた追加の時間料金（仮設定）が発生する場合があります。連絡が取れない状態が続く場合、次回以降の貸し出しをお断りすることがあります。\n\n第4条（事故・破損）\n利用中に事故・接触・破損が発生した場合は、その場でスタッフへ連絡してください。修理費の自己負担は、選択した補償オプションの内容によります。連絡のないまま返却された破損は、返却時の確認で発見された時点で自己負担の対象となります。\n\n第5条（禁止行為）\n借りた車両の無断転貸・売却、スタッフに無断での改造やバイナル・カラーの変更、故意の破損、他のプレイヤーへの迷惑行為への使用は禁止します。禁止行為が確認された場合、利用は即時終了となり、修理・原状回復の費用は自己負担となります。\n\n第6条（車両点検・チューニング）\n車両点検・チューニングの料金は、作業にかかった費用（実費）＋工賃です。工賃は受付画面に表示する金額（簡単なもの／時間や手間がかかるもの）を目安とし、作業前に見積もりを提示します。見積もりへの承認後に作業し、予算上限を超える場合は事前に相談します。\n\n第7条（キャンセル）\n利用開始前までに連絡いただければ、キャンセル料金はかかりません。無断キャンセルが続く場合、次回以降の予約をお断りすることがあります。\n\n第8条（その他）\n車種・料金・各オプションの内容は仮設定であり、スタッフの確認により変更される場合があります。本同意書は、ゲームを楽しむための目安として、双方が気持ちよく遊べるよう運用します。",
     version: "v1",
     updatedAt: ""
   }
 };
 
-var STORAGE_PERIODS = [
-  { id:"7d", label:"7日", days:7 },
-  { id:"14d", label:"14日", days:14 },
-  { id:"30d", label:"30日", days:30 }
-];
 var CAR_STATUS_LABEL = { available:"受付中", rented:"貸出中", maintenance:"整備中", hidden:"非表示" };
 var USER_STORAGE_KEY = "wariyasuRentacarUser";
 
@@ -466,7 +472,7 @@ function cloneConfig(c){ return JSON.parse(JSON.stringify(c)); }
 var CONFIG = cloneConfig(DEFAULT_CONFIG);
 var state = { mode:"rental", planId:"omakase", carId:"", categoryId:"",
               pricingPlanId:"h24", rentalDays:2, coverageId:"", place:"",
-              storagePeriodId:"7d", storagePlace:"", customValues:{}, optionIds:{}, configLoaded:false };
+              tuningPlace:"", customValues:{}, optionIds:{}, configLoaded:false };
 var gallery = { images:[], index:0, name:"" };
 var agreementOpened = false;
 
@@ -668,12 +674,22 @@ function sanitizeClientConfig(raw){
     version: /^v\d+$/.test(cleanStr(rawAgreement.version, 10)) ? cleanStr(rawAgreement.version, 10) : "v1",
     updatedAt: cleanStr(rawAgreement.updatedAt, 40)
   };
-  var storageDailyRate = cleanNum(raw.storageDailyRate, 0, 10000000);
+  var rawTuning = (raw.tuning && typeof raw.tuning === "object") ? raw.tuning : {};
+  var laborSimple = cleanNum(rawTuning.laborSimple, 0, 10000000);
+  var laborComplex = cleanNum(rawTuning.laborComplex, 0, 10000000);
+  var tuning = {
+    enabled: rawTuning.enabled == null ? DEFAULT_CONFIG.tuning.enabled : rawTuning.enabled === true,
+    title: cleanStr(rawTuning.title, 40) || DEFAULT_CONFIG.tuning.title,
+    description: cleanStr(rawTuning.description, 600) || DEFAULT_CONFIG.tuning.description,
+    laborSimple: laborSimple === null ? DEFAULT_CONFIG.tuning.laborSimple : Math.round(laborSimple),
+    laborComplex: laborComplex === null ? DEFAULT_CONFIG.tuning.laborComplex : Math.round(laborComplex),
+    notes: cleanStr(rawTuning.notes, 600) || DEFAULT_CONFIG.tuning.notes
+  };
   return {
     notice: cleanStr(raw.notice, 200),
     accepting: raw.accepting === true,
     heroImage: cleanImage(raw.heroImage),
-    storageDailyRate: storageDailyRate === null ? DEFAULT_CONFIG.storageDailyRate : Math.round(storageDailyRate),
+    tuning: tuning,
     plans: plans, pricingPlans: pricingPlans, categories: categories,
     cars: cars, coverages: coverages, options: options, places: places, customFields: customFields,
     titles: titles, agreement: agreement
@@ -782,11 +798,6 @@ function rentalCalc(){
            options:opts, optionsTotal:optionsTotal,
            estimated: tf + unlimitedTotal + coverageTotal + customTotal + optionsTotal };
 }
-function storageCalc(){
-  var period = findById(STORAGE_PERIODS, state.storagePeriodId) || STORAGE_PERIODS[0];
-  return { period:period, dailyRate:CONFIG.storageDailyRate,
-           estimated: CONFIG.storageDailyRate * period.days };
-}
 function parseDateTime(dateId, timeId){
   var dv = $(dateId).value, tv = $(timeId).value;
   if (!dv || !tv) return null;
@@ -804,7 +815,8 @@ function renderTitles(){
   $("titleCoverage").textContent = CONFIG.titles.coverage;
   $("titleOptions").textContent = CONFIG.titles.options || "オプション";
   $("titlePlace").textContent = CONFIG.titles.place;
-  $("titleStorage").textContent = CONFIG.titles.storage;
+  $("titleTuning").textContent = CONFIG.tuning.title;
+  $("tabTuningLabel").textContent = CONFIG.tuning.title;
   $("titleCustom").textContent = CONFIG.titles.custom || "追加項目";
   var t = CONFIG.agreement.title;
   $("agreementHeading").textContent = t;
@@ -1020,7 +1032,7 @@ function renderPricingPlans(){
     : "距離乗り放題オプションを付ける";
 }
 function updateStepNumbers(){
-  if (state.mode === "storage") { $("agreementStep").textContent = "3"; return; }
+  if (state.mode === "tuning") { $("agreementStep").textContent = "3"; return; }
   var n = 2;
   if (!$("planSection").hidden) $("stepPlan").textContent = String(n++);
   $("stepCars").textContent = String(n++);
@@ -1075,7 +1087,7 @@ function renderCoverages(){
   });
 }
 function renderPlaces(){
-  [["placeGrid", "place"], ["storagePlaceGrid", "storagePlace"]].forEach(function(pair){
+  [["placeGrid", "place"], ["tuningPlaceGrid", "tuningPlace"]].forEach(function(pair){
     var grid = $(pair[0]);
     grid.innerHTML = "";
     CONFIG.places.forEach(function(place){
@@ -1158,17 +1170,16 @@ function renderCustomFields(){
   });
   updateStepNumbers();
 }
-function renderStorage(){
-  $("storageHint").textContent =
-    "お預かり料金は1日あたり" + yen(CONFIG.storageDailyRate) + "（仮設定）です。" +
-    "お預かりした車をスタッフが勝手に使うことはありません。";
-  var grid = $("storagePeriodGrid");
-  grid.innerHTML = "";
-  STORAGE_PERIODS.forEach(function(p){
-    grid.appendChild(choiceButton(p.label, yen(CONFIG.storageDailyRate * p.days), "",
-      state.storagePeriodId === p.id,
-      function(){ state.storagePeriodId = p.id; renderStorage(); updateSummary(); }));
-  });
+function renderTuning(){
+  var t = CONFIG.tuning;
+  $("tabTuning").hidden = !t.enabled;
+  document.querySelector(".mode-tabs").classList.toggle("single", !t.enabled);
+  if (!t.enabled && state.mode === "tuning") state.mode = "rental";
+  $("tuningDesc").textContent = t.description;
+  $("tuningFeeBox").innerHTML =
+    "<b>料金：かかった費用（実費）＋工賃</b><br>" +
+    "工賃 簡単なもの " + yen(t.laborSimple) + " ／ 時間や手間がかかるもの " + yen(t.laborComplex);
+  $("tuningNotes").textContent = t.notes;
 }
 function updateReturnInfo(){
   var start = parseDateTime("startDate", "startTime");
@@ -1176,11 +1187,6 @@ function updateReturnInfo(){
     ? "返却予定：" + fmtDT(new Date(start.getTime() + billedDays() * 86400000)) +
       "（" + selectedPricingPlan().label + "・" + periodLabel() + "）"
     : "貸出日と貸出時刻を選んでください。";
-  var sStart = parseDateTime("storageStartDate", "storageStartTime");
-  var period = findById(STORAGE_PERIODS, state.storagePeriodId) || STORAGE_PERIODS[0];
-  $("storageReturnInfo").textContent = sStart
-    ? "返却予定日：" + fmtDT(new Date(sStart.getTime() + period.days * 86400000)) + "（" + period.label + "）"
-    : "お預かり開始日と開始時刻を選んでください。";
 }
 function summaryRow(label, value, cls){
   return '<tr' + (cls ? ' class="' + cls + '"' : "") + '><td>' + escapeHtml(label) +
@@ -1222,31 +1228,37 @@ function updateSummary(){
             '/km で精算します。距離上限はありません。貸出時・返却時にオドメーターのスクリーンショットを残してください。</p>');
     }
   } else {
-    var s = storageCalc();
+    var t = CONFIG.tuning;
     html = "<table>" +
-      summaryRow("車両お預かり（" + s.period.label + " × " + yen(s.dailyRate) + "/日）", yen(s.estimated)) +
-      summaryRow("合計の目安", yen(s.estimated), "total") +
+      summaryRow("実費（部品・チューン等にかかった費用）", "見積もりで提示") +
+      summaryRow("工賃（簡単なもの）", yen(t.laborSimple)) +
+      summaryRow("工賃（時間や手間がかかるもの）", yen(t.laborComplex)) +
       "</table>" +
-      '<p class="note">お預かり料金は仮設定です。期間を過ぎる場合は事前に連絡してください。</p>';
+      '<p class="note">合計は実費＋工賃です。作業前に見積もりを提示し、承認後に作業します。予算上限を超える場合は事前に相談します。</p>';
   }
   if (!CONFIG.accepting) {
     html += '<p class="note"><b>現在は受付を停止しています（準備中）。</b></p>';
   }
   $("summaryBody").innerHTML = html;
   $("makeCopyBtn").disabled = !CONFIG.accepting;
-  $("makeCopyBtn").textContent = CONFIG.accepting ? "予約文を作る" : "現在受付停止中（準備中）";
+  $("makeCopyBtn").textContent = CONFIG.accepting ? (state.mode === "tuning" ? "依頼文を作る" : "予約文を作る") : "現在受付停止中（準備中）";
 }
 function renderAll(){
   renderTitles(); renderNotice(); renderPriceStrip(); renderPlans(); renderCars(); renderPricingPlans();
-  renderCoverages(); renderOptions(); renderPlaces(); renderCustomFields(); renderStorage(); updateSummary();
+  renderCoverages(); renderOptions(); renderPlaces(); renderCustomFields(); renderTuning(); updateSummary();
 }
 function setMode(mode){
   state.mode = mode;
   $("tabRental").setAttribute("aria-selected", mode === "rental" ? "true" : "false");
-  $("tabStorage").setAttribute("aria-selected", mode === "storage" ? "true" : "false");
+  $("tabTuning").setAttribute("aria-selected", mode === "tuning" ? "true" : "false");
   $("rentalPane").hidden = mode !== "rental";
-  $("storagePane").hidden = mode !== "storage";
+  $("tuningPane").hidden = mode !== "tuning";
   updateStepNumbers();
+  $("copyHeading").textContent = mode === "tuning" ? "依頼文" : "予約文";
+  $("copyHint").textContent = mode === "tuning"
+    ? "下の文をコピーして、スタッフへそのまま送ってください。見積もりを確認してから作業に入ります。"
+    : "下の文をコピーして、スタッフへそのまま送ってください。スタッフの「予約確定」の返信で予約成立です。";
+  $("copyBtn").textContent = mode === "tuning" ? "依頼文をコピーする" : "予約文をコピーする";
   $("copySection").hidden = true;
   setMsg("formMsg", "", "");
   updateSummary();
@@ -1328,27 +1340,38 @@ function buildCopyText(){
     lines.splice(lines.length - 4, 0, customLines.join("\n"));
     lines = lines.filter(function(l){ return l !== ""; });
   } else {
-    var carName = $("storageCarName").value.trim();
-    if (!carName) return { error:"預ける車の車種名を入力してください。" };
-    var s = storageCalc();
-    var sStart = parseDateTime("storageStartDate", "storageStartTime");
-    if (!sStart) return { error:"お預かり開始日と開始時刻を選んでください。" };
-    if (!state.storagePlace) return { error:"受け渡し場所を選んでください。" };
-    var sRet = new Date(sStart.getTime() + s.period.days * 86400000);
+    var t = CONFIG.tuning;
+    var carName = $("tuningCarName").value.trim();
+    if (!carName) return { error:"車種を入力してください。" };
+    var errorText = $("tuningError").value.trim();
+    if (!errorText) return { error:"エラー内容を入力してください。" };
+    if (!state.tuningPlace) return { error:"受け渡し場所を選んでください。" };
+    var modsText = $("tuningMods").value.trim();
+    var requestText = $("tuningRequest").value.trim();
+    var budgetText = $("tuningBudget").value.trim();
+    var budgetNum = budgetText ? Number(budgetText.replace(/[,，円 ]/g, "")) : null;
+    if (budgetText && (!isFinite(budgetNum) || budgetNum < 0)) {
+      return { error:"予算上限は数字で入力してください。" };
+    }
+    var when = parseDateTime("tuningDate", "tuningTime");
     lines = [
-      "【ワリヤスレンタカー 車両お預かり希望】",
+      "【ワリヤスレンタカー " + t.title + " 依頼】",
       "ユーザー名/ID：" + userLine(),
-      "預ける車：" + carName,
-      "預かり期間：" + s.period.label + "（" + yen(s.dailyRate) + "/日）",
-      "お預かり開始日時：" + fmtDT(sStart),
-      "返却予定日時：" + fmtDT(sRet),
-      "合計の目安：" + yen(s.estimated),
-      "受け渡し場所：" + state.storagePlace,
+      "車種：" + carName,
+      "エラー内容：" + errorText,
+      "やった改造内容：" + (modsText || "未記入"),
+      "希望・相談内容：" + (requestText || "未記入"),
+      "予算上限：" + (budgetText ? yen(budgetNum) : "指定なし"),
+      "希望日時：" + (when ? fmtDT(when) : "指定なし"),
+      "受け渡し場所：" + state.tuningPlace,
+      "料金：かかった費用（実費）＋工賃（簡単なもの " + yen(t.laborSimple) +
+        "／時間や手間がかかるもの " + yen(t.laborComplex) + "）",
+      "作業前に見積もりを提示し、承認後に作業します。予算上限を超える場合は事前に相談します。",
       CONFIG.agreement.title + "（" + CONFIG.agreement.version + "）に同意済みです。"
     ];
   }
   var body = lines.join("\n");
-  return { text: body + "\n予約番号：" + reservationNumber(body) };
+  return { text: body + "\n" + (state.mode === "tuning" ? "依頼番号：" : "予約番号：") + reservationNumber(body) };
 }
 </script>
 
@@ -1386,7 +1409,7 @@ function applyConfig(cfg, loaded){
   state.categoryId = firstCat ? firstCat.id : "";
   state.coverageId = CONFIG.coverages.length ? CONFIG.coverages[0].id : "";
   state.place = CONFIG.places[0] || "";
-  state.storagePlace = CONFIG.places[0] || "";
+  state.tuningPlace = CONFIG.places[0] || "";
   renderAll();
 }
 function hideLoading(){ $("loading").hidden = true; }
@@ -1443,14 +1466,14 @@ function loadRemoteConfig(){
 }
 function init(){
   fillTimeSelect("startTime");
-  fillTimeSelect("storageStartTime");
+  fillTimeSelect("tuningTime");
   var today = toISODate(new Date());
   $("startDate").value = today;
-  $("storageStartDate").value = today;
+  $("tuningDate").value = today;
   loadSavedUser();
   $("tabRental").addEventListener("click", function(){ setMode("rental"); });
-  $("tabStorage").addEventListener("click", function(){ setMode("storage"); });
-  ["startDate","startTime","storageStartDate","storageStartTime"].forEach(function(id){
+  $("tabTuning").addEventListener("click", function(){ setMode("tuning"); });
+  ["startDate","startTime"].forEach(function(id){
     $(id).addEventListener("change", updateSummary);
   });
   $("unlimited").addEventListener("change", updateSummary);
