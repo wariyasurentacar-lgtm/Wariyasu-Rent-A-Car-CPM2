@@ -534,3 +534,60 @@ body.is-mobile .footer-grid a,body.is-mobile .footer-grid button{padding:7px 0}
   .wizard-page .wizard-head{top:58px}
   .reserve-head h1{font-size:1.6rem}
 }
+
+/* ===== v0.13 予約ページ：下部バーを細く、価格は小さく、内訳はボタンで開く ===== */
+/* 下部バー共通：戻る｜合計目安（小さく）＋内訳ボタン｜次へ進む の1行 */
+.wizard-page .wizard-nav{align-items:center;gap:12px}
+.wizard-page .wizard-nav .btn-back{flex:0 0 auto;min-width:84px;white-space:nowrap}
+.wizard-page .wizard-nav #wizardNextBtn{flex:0 0 auto;min-width:150px;white-space:nowrap}
+.summary-bar-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}
+.summary-bar-main .sb-info{font-size:.8rem;color:var(--theme-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.summary-bar-main .sb-price{white-space:nowrap;font-size:.92rem;color:var(--theme-ink,#333)}
+.summary-bar-main .sb-label{font-size:.78rem;color:var(--theme-muted);font-weight:700}
+.summary-bar-main .sb-total{font-weight:800;color:var(--theme-red-dark);font-size:1rem;white-space:nowrap}
+.summary-bar-main .sb-toggle{appearance:none;background:#fff;border:2px solid var(--theme-line);border-radius:999px;
+  color:var(--theme-red-dark);font-family:inherit;font-weight:800;font-size:.85rem;cursor:pointer;
+  min-height:38px;padding:6px 14px;white-space:nowrap;text-decoration:none}
+/* 内訳パネル：初期は非表示。開くと下部バーの上に重なって出る */
+.wizard-page{position:relative}
+#summaryBarDetail{position:absolute;left:12px;right:12px;bottom:86px;z-index:45;background:#fff;
+  border:2px solid var(--theme-line);border-radius:16px;box-shadow:0 16px 40px rgba(43,33,24,.22);
+  padding:14px 16px;max-height:52vh;overflow:auto;margin:0}
+#summaryBarDetail[hidden]{display:none}
+
+/* スマホ：見出しの重複を消し、ステップをすぐ見せる */
+body.is-mobile[data-page="reserve"] .reserve-head{display:none}
+body.is-mobile[data-page="reserve"] .reserve-wrap{padding-top:8px}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-head{display:flex;flex-wrap:wrap;align-items:center;
+  padding:8px 12px 6px;top:56px}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-head h3{order:0;font-size:.98rem}
+body.is-mobile[data-page="reserve"] .wizard-back-link{order:1;position:static;margin-left:auto;
+  padding:4px 2px;font-size:.82rem;white-space:nowrap}
+body.is-mobile[data-page="reserve"] .stepper{order:2;flex:1 1 100%;margin-top:6px}
+body.is-mobile[data-page="reserve"] .stepper button{min-height:40px;font-size:.66rem;padding:5px 1px}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-body{padding:10px 10px 8px}
+body.is-mobile[data-page="reserve"] .wizard-body section.card{padding:14px 12px;margin-bottom:12px}
+body.is-mobile[data-page="reserve"] .wizard-body section.card h2{font-size:1.05rem;margin-bottom:8px}
+/* スマホ下部バー：画面下に固定、細く1行 */
+body.is-mobile[data-page="reserve"]{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.is-mobile[data-page="reserve"] .wizard-page .wizard-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  height:calc(64px + env(safe-area-inset-bottom));padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  gap:8px;border-radius:0;box-shadow:0 -4px 16px rgba(43,33,24,.14);background:#fff}
+body.is-mobile[data-page="reserve"] .wizard-nav .btn{min-height:48px;height:48px;padding:0 14px;font-size:1rem}
+body.is-mobile[data-page="reserve"] .wizard-nav .btn-back{flex:0 0 72px;min-width:72px;background:#fff;
+  border:2px solid var(--theme-line);color:var(--theme-red-dark);text-decoration:none;box-shadow:none;font-size:.95rem}
+body.is-mobile[data-page="reserve"] .wizard-nav #wizardNextBtn{flex:1 1 auto;min-width:0}
+body.is-mobile[data-page="reserve"] .summary-bar-main{flex:0 1 auto;gap:6px}
+body.is-mobile[data-page="reserve"] .summary-bar-main .sb-info{display:none}
+body.is-mobile[data-page="reserve"] .summary-bar-main .sb-price{font-size:.82rem}
+body.is-mobile[data-page="reserve"] .summary-bar-main .sb-total{font-size:.92rem}
+body.is-mobile[data-page="reserve"] .summary-bar-main .sb-toggle{min-height:38px;padding:5px 10px;font-size:.82rem}
+body.is-mobile[data-page="reserve"] #summaryBarDetail{position:fixed;left:10px;right:10px;
+  bottom:calc(72px + env(safe-area-inset-bottom));max-height:56dvh}
+/* LINE／コピーは下部バーに隠れない余白 */
+body.is-mobile[data-page="reserve"] #copySection{margin-bottom:12px}
+body.is-mobile[data-page="reserve"] .site-footer{margin-bottom:8px}
+@media (max-width:560px){
+  body[data-page="reserve"] .reserve-head{display:none}
+  body[data-page="reserve"] .summary-bar-main .sb-info{display:none}
+}

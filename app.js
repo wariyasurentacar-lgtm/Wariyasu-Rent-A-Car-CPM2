@@ -842,7 +842,7 @@ function renderStepper(){
   });
   if ($("wizardBackBtn")) {
     $("wizardBackBtn").disabled = false;
-    $("wizardBackBtn").textContent = state.wizardStep <= 1 ? "トップへ戻る" : "戻る";
+    $("wizardBackBtn").textContent = "戻る";
   }
   if ($("wizardNextBtn")) $("wizardNextBtn").hidden = state.wizardStep >= 5;
 }
@@ -1570,7 +1570,7 @@ function init(){
     var detail = $("summaryBarDetail");
     detail.hidden = !detail.hidden;
     $("summaryBarToggle").setAttribute("aria-expanded", detail.hidden ? "false" : "true");
-    $("summaryBarToggle").textContent = detail.hidden ? "内訳" : "内訳を閉じる";
+    $("summaryBarToggle").textContent = detail.hidden ? "内訳" : "閉じる";
   });
   ["username", "userid"].forEach(function(id){
     on(id, "input", updateSummary);
