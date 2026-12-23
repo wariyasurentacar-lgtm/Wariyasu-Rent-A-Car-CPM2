@@ -6,9 +6,9 @@
 <title>ワリヤスレンタカー | CPM2用レンタカー予約</title>
 <meta name="description" content="CPM2用レンタカー「ワリヤスレンタカー」の予約ページ。格安じゃない。でも、割安。時間料金＋距離料金、距離上限なし、距離乗り放題オプションあり。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffcd00'/%3E%3Ccircle cx='32' cy='10' r='3.5' fill='%23232323'/%3E%3Cpolyline points='10,21 21,52 32,32 43,52 54,21' fill='none' stroke='%23e10012' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=010">
+<link rel="stylesheet" href="style.css?v=012">
 </head>
-<body>
+<body data-page="top">
 <div id="loading" role="status" aria-live="polite">
   <div class="spinner" aria-hidden="true"></div>
   <div>料金・車種を読み込んでいます…</div>
@@ -34,7 +34,14 @@
       <a href="#faq">よくある質問</a>
       <button type="button" class="nav-reserve" data-open-reserve="1">予約する</button>
     </nav>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">メニュー</button>
   </div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="メニュー" hidden>
+    <a href="index.html#cars">車種・料金</a>
+    <a href="index.html#store">店舗案内</a>
+    <a href="index.html#guide">ご利用ガイド</a>
+    <a href="index.html#faq">よくある質問</a>
+  </nav>
 </div>
 <p id="noticeBox" class="notice-band" hidden></p>
 
@@ -55,7 +62,7 @@
       </div>
       <div class="search-card" aria-label="空車検索">
         <h2>空車検索・ご予約</h2>
-        <p class="hint">条件を選んで「検索する」を押すと、予約画面が開きます。</p>
+        <p class="hint">条件を選んで「検索する」を押すと、予約ページへ進みます。</p>
         <div class="row2">
           <div>
             <label class="flabel" for="searchPlace">出発場所 <span class="req">必須</span></label>
@@ -72,9 +79,16 @@
             <input type="date" id="searchDate">
           </div>
           <div>
-            <label class="flabel" for="searchTime">貸出時刻（30分単位） <span class="req">必須</span></label>
-            <select id="searchTime"></select>
+            <label class="flabel" for="searchTime">貸出時刻（1分単位） <span class="req">必須</span></label>
+            <input type="time" id="searchTime" step="60">
           </div>
+        </div>
+        <div class="quick-time" aria-label="貸出時刻のクイック設定">
+          <button type="button" class="quick-time-btn" data-quick-minutes="0">現在時刻</button>
+          <button type="button" class="quick-time-btn" data-quick-minutes="10">10分後</button>
+          <button type="button" class="quick-time-btn quick-extra" data-quick-minutes="30">30分後</button>
+          <button type="button" class="quick-time-btn quick-extra" data-quick-minutes="60">1時間後</button>
+          <button type="button" class="quick-time-btn quick-more" aria-expanded="false">もっと見る</button>
         </div>
         <label class="flabel">料金プラン <span class="req">必須</span></label>
         <div class="seg" id="searchPricingSeg"></div>
@@ -172,157 +186,12 @@
   </div>
 </footer>
 
-<dialog id="reserveDialog" class="wizard" aria-label="レンタカー予約">
-  <div class="wizard-head">
-    <h3>レンタカー予約</h3>
-    <button type="button" class="wizard-close" id="wizardCloseBtn" aria-label="閉じる">×</button>
-    <div class="stepper" id="stepper"></div>
-  </div>
-  <div class="wizard-body" id="wizardBody">
-    <p class="msg err" id="wizardMsg" role="status"></p>
-
-    <div class="wizard-step" data-step="1">
-      <section class="card">
-        <h2><span id="titleDuration">料金プランと日時</span></h2>
-        <p class="hint" id="pricingPlanHint">24時間プランは貸出時刻からちょうど24時間後が返却です。日付指定プランは日数を選んでください。</p>
-        <div id="pricingPlanGrid" class="choice-grid"></div>
-        <div id="rentalDaysWrap" hidden>
-          <label class="flabel" for="rentalDays">利用日数</label>
-          <select id="rentalDays"></select>
-        </div>
-        <div class="row2">
-          <div>
-            <label class="flabel" for="startDate">貸出日 <span class="req">必須</span></label>
-            <input type="date" id="startDate">
-          </div>
-          <div>
-            <label class="flabel" for="startTime">貸出時刻（30分単位） <span class="req">必須</span></label>
-            <select id="startTime"></select>
-          </div>
-        </div>
-        <p class="field-error" id="errStep1Date" role="alert" hidden></p>
-        <p class="hint" id="returnInfo" style="margin-top:10px"></p>
-      </section>
-      <section class="card">
-        <h2><span id="titlePlace">受け渡し場所</span></h2>
-        <label class="flabel">出発場所 <span class="req">必須</span></label>
-        <div id="placeGrid" class="choice-grid"></div>
-        <label class="flabel">返却場所 <span class="req">必須</span></label>
-        <div id="returnPlaceGrid" class="choice-grid"></div>
-        <p class="field-error" id="errStep1Place" role="alert" hidden></p>
-      </section>
-    </div>
-
-    <div class="wizard-step" data-step="2" hidden>
-      <section class="card" id="planSection">
-        <h2><span id="titlePlan">プランを選ぶ</span></h2>
-        <p class="hint">おまかせプランはタイプだけ選んで車種はスタッフにおまかせ。指定車種プランは車名で選べます。</p>
-        <div id="planGrid" class="plan-grid"></div>
-      </section>
-      <section class="card">
-        <h2><span id="titleCars">タイプを選ぶ</span></h2>
-        <p class="hint" id="vehicleHint">料金はすべてゲーム内マネーです。距離料金は返却時に走行距離で精算します。距離上限はありません。</p>
-        <div id="carGrid" class="car-grid"></div>
-        <p class="field-error" id="errStep2Car" role="alert" hidden></p>
-      </section>
-    </div>
-
-    <div class="wizard-step" data-step="3" hidden>
-      <section class="card">
-        <h2>距離乗り放題</h2>
-        <label class="check"><input type="checkbox" id="unlimited">
-          <span id="unlimitedLabel">距離乗り放題オプションを付ける</span></label>
-        <p class="hint">付けない場合は、返却時に走行距離×距離単価で精算します（上限なし）。</p>
-      </section>
-      <section class="card">
-        <h2><span id="titleCoverage">補償オプション</span></h2>
-        <div id="coverageGrid" class="choice-grid"></div>
-      </section>
-      <section class="card" id="optionsSection">
-        <h2><span id="titleOptions">オプション</span></h2>
-        <p class="hint">付けたいオプションにチェックしてください（複数選択できます）。</p>
-        <div id="optionGrid" class="option-grid"></div>
-      </section>
-      <section class="card" id="customSection" hidden>
-        <h2><span id="titleCustom">追加項目</span></h2>
-        <div id="customFields"></div>
-        <p class="field-error" id="errStep3Custom" role="alert" hidden></p>
-      </section>
-    </div>
-
-    <div class="wizard-step" data-step="4" hidden>
-      <section class="card">
-        <h2><span id="titleUser">ユーザー名・ID</span></h2>
-        <p class="hint">予約文に入ります。どちらか一方でも大丈夫です。</p>
-        <div class="row2">
-          <div>
-            <label class="flabel" for="username">ユーザー名</label>
-            <input type="text" id="username" maxlength="40" autocomplete="off" placeholder="例：霧雨">
-          </div>
-          <div>
-            <label class="flabel" for="userid">ユーザーID</label>
-            <input type="text" id="userid" maxlength="40" autocomplete="off" placeholder="例：12345678">
-          </div>
-        </div>
-        <p class="field-error" id="errStep4User" role="alert" hidden></p>
-        <label class="check"><input type="checkbox" id="rememberUser">
-          <span>この端末にユーザー名・IDを記憶する</span></label>
-      </section>
-      <section class="card">
-        <h2><span id="agreementHeading">同意書</span></h2>
-        <p class="hint">予約文を作る前に、同意書を開いて内容を確認してください。</p>
-        <button type="button" class="btn btn-sub" id="openAgreementBtn">同意書を読む</button>
-        <label class="check"><input type="checkbox" id="agreeCheck" disabled>
-          <span id="agreeLabel">同意書に同意します</span></label>
-        <p class="field-error" id="errStep4Agree" role="alert" hidden></p>
-      </section>
-    </div>
-
-    <div class="wizard-step" data-step="5" hidden>
-      <section class="card">
-        <h2>予約内容の確認</h2>
-        <div id="confirmBody"></div>
-      </section>
-      <div class="summary" aria-live="polite">
-        <h2>料金の目安</h2>
-        <div id="summaryBody"></div>
-      </div>
-      <button type="button" class="btn btn-main" id="makeCopyBtn">予約文を作る</button>
-      <p class="msg" id="formMsg" role="status"></p>
-      <section class="card" id="copySection" hidden style="margin-top:16px">
-        <h2 id="copyHeading">予約文</h2>
-        <p class="hint" id="copyHint">下の文をコピーして、スタッフへそのまま送ってください。スタッフの「予約確定」の返信で予約成立です。</p>
-        <textarea class="copy-box" id="copyText" readonly></textarea>
-        <div style="height:10px"></div>
-        <button type="button" class="btn btn-main" id="copyBtn">予約文をコピーする</button>
-        <p class="msg" id="copyMsg" role="status"></p>
-      </section>
-    </div>
-  </div>
-  <div class="summary-bar">
-    <div class="summary-bar-main">
-      <span class="sb-info" id="summaryBarInfo"></span>
-      <span class="sb-total" id="summaryBarTotal"></span>
-      <button type="button" class="sb-toggle" id="summaryBarToggle" aria-expanded="false">内訳</button>
-    </div>
-    <div id="summaryBarDetail" hidden></div>
-  </div>
-  <div class="wizard-nav">
-    <button type="button" class="btn btn-sub btn-back" id="wizardBackBtn">戻る</button>
-    <button type="button" class="btn btn-main" id="wizardNextBtn">次へ進む</button>
-  </div>
-</dialog>
-
-
-<dialog id="agreementDialog">
-  <div class="dialog-body">
-    <h3 id="agreementDialogTitle">同意書</h3>
-    <div class="agreement-text" id="agreementBody"></div>
-    <div class="dialog-actions">
-      <button type="button" class="btn btn-main" id="agreementCloseBtn">確認して閉じる</button>
-    </div>
-  </div>
-</dialog>
+<!-- スマホ用下部アクションバー（スマホ検知時のみ表示。PC・タブレットでは非表示） -->
+<nav class="mobile-action-bar" aria-label="スマホ用メニュー">
+  <a href="#cars">車種・料金</a>
+  <button type="button" class="mab-reserve" data-open-reserve="1">予約する</button>
+  <a href="#store">店舗案内</a>
+</nav>
 
 <dialog id="imageDialog" aria-label="車種画像の拡大表示">
   <div class="dialog-body">
@@ -348,9 +217,7 @@
   </div>
 </dialog>
 
-
-
-<script src="app.js?v=010"></script>
+<script src="app.js?v=012"></script>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

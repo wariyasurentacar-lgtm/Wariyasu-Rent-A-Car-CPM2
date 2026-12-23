@@ -52,7 +52,7 @@ section.card h2 .step{display:inline-flex;align-items:center;justify-content:cen
   font-size:.85em;margin-right:8px;vertical-align:-.35em}
 .hint{color:var(--theme-muted);font-size:.88rem;margin:0 0 12px}
 label.flabel{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
-input[type="text"],input[type="date"],select,textarea{width:100%;padding:11px 12px;
+input[type="text"],input[type="date"],input[type="time"],select,textarea{width:100%;padding:11px 12px;
   border:2px solid var(--theme-line);border-radius:10px;font-size:1rem;font-family:inherit;
   background:#fff;color:var(--theme-ink)}
 input:focus,select:focus,textarea:focus{outline:3px solid rgba(200,16,46,.30);border-color:var(--theme-red)}
@@ -324,7 +324,7 @@ body.modal-open{overflow:hidden}
 .search-card h2{font-size:1.25rem}
 .req{display:inline-block;background:var(--theme-red);color:#fff;font-size:.68rem;font-weight:800;
   border-radius:4px;padding:1px 6px;vertical-align:2px;margin-left:4px}
-input[type="text"],input[type="date"],select,textarea{min-height:48px;border-radius:10px;
+input[type="text"],input[type="date"],input[type="time"],select,textarea{min-height:48px;border-radius:10px;
   transition:border-color .15s ease,box-shadow .15s ease}
 input:focus,select:focus,textarea:focus{outline:none;box-shadow:var(--focus-ring)}
 .seg button,.showcase-tabs button{min-height:48px;transition:background .15s ease,border-color .15s ease}
@@ -395,4 +395,142 @@ dialog::backdrop{animation:bdIn .22s ease}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important}
+}
+
+/* v0.11 quick time buttons */
+.quick-time{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.quick-time-btn{min-height:40px;padding:8px 14px;border:2px solid var(--theme-red);border-radius:999px;background:#fff;color:var(--theme-red-dark);font:inherit;font-weight:800;cursor:pointer}
+.quick-time-btn:hover,.quick-time-btn:focus-visible{background:var(--theme-yellow-pale);outline:3px solid rgba(225,0,18,.18);outline-offset:2px}
+.quick-time-btn:active{transform:translateY(1px)}
+@media (max-width:480px){.quick-time-btn{flex:1 1 calc(50% - 8px);padding-inline:8px}}
+
+/* ===== v0.12 予約別ページ＋端末検知UI＋UI整理 =====
+   スマホ／タブレット／PCは app.js が body に is-mobile / is-tablet / is-pc を付ける。
+   別HTML（mobile.html等）は作らず、この1つの style.css で切り替える。 */
+:root{--radius:16px;--radius-sm:10px;--space:18px}
+body{font-size:16px}
+.page-section>h2{letter-spacing:.02em;line-height:1.3}
+.page-section>.lead{max-width:46em}
+section.card{border-radius:var(--radius);padding:20px}
+.hero-points span{box-shadow:var(--shadow-sm)}
+.badge{display:inline-block;background:var(--theme-red);color:#fff;font-weight:800;
+  font-size:.8rem;padding:3px 12px;border-radius:999px;letter-spacing:.05em}
+.btn-line{background:#06c755;color:#fff;box-shadow:0 5px 16px rgba(6,199,85,.35);min-height:60px;font-size:1.15rem}
+.btn-line:hover{background:#05a648}
+
+/* メニューボタン／スマホ用メニュー（PC・タブレットでは非表示） */
+.menu-btn{display:none;appearance:none;border:2px solid var(--theme-line);background:#fff;
+  border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:800;cursor:pointer;
+  margin-left:auto;min-height:44px}
+.mobile-menu{display:none}
+body.is-mobile .menu-btn{display:inline-flex;align-items:center}
+body.is-mobile .main-nav{display:none}
+body.is-mobile .mobile-menu{display:block;background:#fff;border-top:1px solid var(--theme-line);
+  padding:6px 14px 12px}
+body.is-mobile .mobile-menu[hidden]{display:none}
+.mobile-menu a{display:block;padding:13px 6px;font-weight:800;color:var(--theme-ink);
+  text-decoration:none;border-bottom:1px solid #f3ead8}
+.mobile-menu a:last-child{border-bottom:0}
+
+/* スマホ下部アクションバー（トップのみ・最大3つ、主役は予約する） */
+.mobile-action-bar{display:none}
+body.is-mobile[data-page="top"]{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body.is-mobile[data-page="top"] .mobile-action-bar{display:flex;position:fixed;left:0;right:0;bottom:0;
+  z-index:45;background:#fff;border-top:2px solid var(--theme-yellow);
+  box-shadow:0 -6px 22px rgba(43,33,24,.16);padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  gap:10px;align-items:center}
+.mobile-action-bar a{flex:1;text-align:center;color:var(--theme-red-dark);font-weight:800;
+  text-decoration:none;padding:12px 2px;font-size:.92rem}
+.mobile-action-bar .mab-reserve{flex:1.4;appearance:none;border:0;border-radius:999px;
+  background:var(--theme-red);color:#fff;font-family:inherit;font-weight:900;font-size:1.05rem;
+  padding:15px 6px;box-shadow:0 5px 16px rgba(200,16,46,.35);cursor:pointer}
+body.modal-open .mobile-action-bar{display:none !important}
+body.is-mobile .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+
+/* クイック時刻：スマホは2つ＋もっと見る、PCは全部 */
+.quick-more{display:none}
+body.is-mobile .quick-time .quick-extra{display:none}
+body.is-mobile .quick-time.expanded .quick-extra{display:block}
+body.is-mobile .quick-more{display:block;border-style:dashed;color:var(--theme-muted)}
+
+/* --- 予約ページ（reserve.html） --- */
+.reserve-wrap{max-width:980px;padding-top:26px}
+.reserve-head h1{margin:10px 0 4px;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2}
+.reserve-head .lead{color:var(--theme-muted);margin:0 0 18px;max-width:44em}
+.wizard-page{display:flex;flex-direction:column;background:#fff;border:2px solid var(--theme-line);
+  border-radius:20px;box-shadow:var(--shadow-md);overflow:visible;margin-bottom:30px}
+.wizard-page .wizard-head{border-radius:20px 20px 0 0;top:64px}
+.wizard-back-link{position:absolute;top:16px;right:18px;font-weight:800;color:var(--theme-red-dark);
+  text-decoration:none;font-size:.92rem;padding:8px 4px}
+.wizard-page .wizard-body{overflow:visible;padding:20px 22px 6px}
+.wizard-page .summary-bar{position:sticky;bottom:82px;border-radius:0}
+.wizard-page .wizard-nav{position:sticky;bottom:0;border-radius:0 0 20px 20px;
+  box-shadow:0 -6px 18px rgba(43,33,24,.10)}
+.wizard-page section.card{box-shadow:none;border-color:#f0e2bd}
+
+/* --- PC --- */
+body.is-pc .wrap{max-width:1180px}
+body.is-pc .topbar-in{max-width:1180px}
+body.is-pc .reserve-wrap{max-width:1020px}
+body.is-pc .hero-grid{gap:34px}
+body.is-pc .search-card{position:sticky;top:88px}
+body.is-pc .car-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+body.is-pc .store-grid{grid-template-columns:repeat(3,1fr)}
+body.is-pc .footer-grid{gap:28px}
+
+/* --- タブレット --- */
+body.is-tablet .wrap{max-width:900px}
+body.is-tablet .hero-grid{grid-template-columns:1fr}
+body.is-tablet .search-card{max-width:680px}
+body.is-tablet .car-grid{grid-template-columns:repeat(2,1fr)}
+body.is-tablet .store-grid{grid-template-columns:repeat(2,1fr)}
+
+/* --- スマホ：ボタンを減らし、主役を1つに --- */
+body.is-mobile{font-size:15.5px}
+body.is-mobile .wrap{padding-left:12px;padding-right:12px}
+body.is-mobile .hero{padding:20px 0 22px}
+body.is-mobile .hero-points span{font-size:.78rem;padding:3px 10px}
+body.is-mobile .search-card{padding:16px 14px;border-radius:18px}
+body.is-mobile input[type="text"],body.is-mobile input[type="date"],
+body.is-mobile input[type="time"],body.is-mobile select{min-height:52px;font-size:16px}
+body.is-mobile .btn{min-height:56px;font-size:1.05rem}
+body.is-mobile .seg button{min-height:52px}
+body.is-mobile .quick-time-btn{min-height:48px;flex:1 1 calc(50% - 8px)}
+body.is-mobile .showcase-tabs button{flex:1;min-height:50px}
+/* 車種カードは横スワイプ（1枚を大きく） */
+body.is-mobile #showcaseGrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+  gap:12px;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.is-mobile #showcaseGrid::-webkit-scrollbar{display:none}
+body.is-mobile #showcaseGrid .car{flex:0 0 86%;scroll-snap-align:start}
+body.is-mobile #showcaseGrid .empty-state{flex:1 0 100%}
+body.is-mobile .car .reserve-btn{min-height:54px}
+/* 予約ページはシート風に全幅 */
+body.is-mobile .reserve-wrap{padding-top:16px;padding-left:8px;padding-right:8px}
+body.is-mobile .wizard-page{border-radius:22px 22px 0 0;border-left:0;border-right:0;margin-bottom:0}
+body.is-mobile .wizard-page .wizard-head{top:60px;padding:12px 14px 8px;border-radius:22px 22px 0 0}
+body.is-mobile .wizard-page .wizard-body{padding:14px 12px 4px}
+body.is-mobile .wizard-back-link{top:12px;right:12px;font-size:.85rem}
+body.is-mobile .stepper{gap:3px}
+body.is-mobile .stepper button{font-size:.68rem;min-height:44px;padding:6px 1px}
+body.is-mobile .stepper button .sn{font-size:.6rem}
+body.is-mobile .wizard-page .summary-bar{bottom:78px;padding:8px 12px}
+body.is-mobile .wizard-page .wizard-nav{padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+  border-radius:0}
+body.is-mobile .wizard-nav .btn-back{flex:0 0 30%;background:none;border:0;box-shadow:none;
+  color:var(--theme-red-dark);text-decoration:underline;min-height:54px}
+body.is-mobile .choice-grid{grid-template-columns:1fr 1fr}
+body.is-mobile .plan-grid{grid-template-columns:1fr}
+body.is-mobile .option-grid{grid-template-columns:1fr}
+body.is-mobile #carGrid{grid-template-columns:1fr}
+/* LINEが主役、コピーは控えめに */
+body.is-mobile #lineShareBtn{min-height:58px;font-size:1.1rem}
+body.is-mobile #copyBtn{background:#fff;border:2px solid var(--theme-red);
+  color:var(--theme-red-dark);box-shadow:none;min-height:50px}
+/* フッターはリンクを絞る */
+body.is-mobile .footer-grid{grid-template-columns:1fr 1fr;gap:14px}
+body.is-mobile .footer-grid>div:nth-child(3){display:none}
+body.is-mobile .footer-grid a,body.is-mobile .footer-grid button{padding:7px 0}
+@media (max-width:560px){
+  .wizard-page .wizard-head{top:58px}
+  .reserve-head h1{font-size:1.6rem}
 }
