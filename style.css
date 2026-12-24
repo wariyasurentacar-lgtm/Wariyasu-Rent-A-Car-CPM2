@@ -711,7 +711,8 @@ body.is-mobile .quick-more{flex:1 1 100%}
 .stepper button .sn{white-space:nowrap}
 .wizard-head-row{min-width:0;max-width:100%}
 .wizard-head-row h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body[data-page="reserve"] input,body[data-page="reserve"] select,
+body[data-page="reserve"] input:not([type="checkbox"]):not([type="radio"]),
+body[data-page="reserve"] select,
 body[data-page="reserve"] textarea{display:block;width:100%;max-width:100%;min-width:0}
 body[data-page="reserve"] .row2,body[data-page="reserve"] .choice-grid,
 body[data-page="reserve"] .plan-grid,body[data-page="reserve"] .car-grid,
@@ -873,3 +874,20 @@ body.is-mobile .car .price-lines{font-size:.74rem}
 body.is-mobile .car .price-line b{font-size:.92rem}
 body.is-mobile .car .reserve-btn{min-height:40px;font-size:.82rem;padding:6px 8px;margin-top:6px}
 body.is-mobile .car .detail-btn{min-height:30px}
+
+/* ===== v0.23 STEP3オプションカード崩れの修正 =====
+   原因: v0.20 の「予約ページの input は全部 width:100%」が
+   チェックボックスにも効いてしまい（.option-card input /
+   .check input より優先度が高かった）、チェックボックスが
+   カード全幅に広がって名前・料金・説明が右端に縦に潰れ、
+   カードが巨大な空箱になっていた。
+   上の v0.20 ルール自体から checkbox / radio を除外し、
+   ここでも固定サイズを明示して再発を防ぐ。 */
+input[type="checkbox"],input[type="radio"]{
+  width:22px;height:22px;min-width:22px;max-width:22px;
+  flex:0 0 auto;margin:2px 0 0;padding:0;
+  accent-color:var(--theme-red);box-sizing:border-box}
+.option-card input[type="checkbox"]{width:24px;height:24px;min-width:24px;max-width:24px}
+.check,.option-card{align-items:flex-start;height:auto;min-height:0}
+.check>span,.option-card>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.option-card .o-label,.option-card .o-price,.option-card .o-note{overflow-wrap:anywhere}
