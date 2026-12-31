@@ -891,3 +891,9 @@ input[type="checkbox"],input[type="radio"]{
 .check,.option-card{align-items:flex-start;height:auto;min-height:0}
 .check>span,.option-card>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .option-card .o-label,.option-card .o-price,.option-card .o-note{overflow-wrap:anywhere}
+
+/* v0.24: 貸出中の返却予定表示 */
+.car .return-at{display:inline-block;margin:2px 0 4px;padding:2px 8px;border-radius:999px;
+  background:#f3e9d2;color:#7a4b00;font-size:.72rem;font-weight:800;line-height:1.4}
+.staff-link-row{text-align:center;margin:18px 0 90px}
+.staff-link-row a{color:var(--theme-muted,#6b5d4f);font-size:.8rem;font-weight:700}

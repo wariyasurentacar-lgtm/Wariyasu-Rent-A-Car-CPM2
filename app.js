@@ -83,6 +83,30 @@ var DEFAULT_CONFIG = {
 };
 
 var CAR_STATUS_LABEL = { available:"空車あり", rented:"貸出中", maintenance:"整備中", hidden:"非表示" };
+/* 返却予定日時 "YYYY-MM-DDTHH:MM"（管理画面で設定・空欄は未設定） */
+function cleanReturnAt(v){
+  var s = String(v == null ? "" : v).trim();
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!m) return "";
+  var mo=+m[2], d=+m[3], h=+m[4], mi=+m[5];
+  if (mo<1||mo>12||d<1||d>31||h>23||mi>59) return "";
+  return s;
+}
+function returnAtText(car){
+  if (!car || car.status !== "rented" || !car.returnAt) return "";
+  var m = String(car.returnAt).match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!m) return "";
+  return (+m[1]) + "月" + (+m[2]) + "日 " + (+m[3]) + ":" + m[4] + "返却予定";
+}
+function statusText(car){
+  var base = CAR_STATUS_LABEL[car.status] || car.status;
+  var r = returnAtText(car);
+  return r ? base + "（" + r + "）" : base;
+}
+function returnAtLine(car){
+  var r = returnAtText(car);
+  return r ? '<div class="return-at">' + escapeHtml(r) + '</div>' : "";
+}
 var USER_STORAGE_KEY = "wariyasuRentacarUser";
 
 function cloneConfig(c){ return JSON.parse(JSON.stringify(c)); }
@@ -338,7 +362,8 @@ function sanitizeClientConfig(raw){
       spec:cleanStr(c.spec,120), price24:Math.round(price24),
       distanceFee: distanceFee === null ? 0 : Math.round(distanceFee),
       unlimitedFee: unlimitedFee === null ? 0 : Math.round(unlimitedFee),
-      status:status, image:imgs[0] || "", images:imgs });
+      status:status, returnAt:cleanReturnAt(c.returnAt),
+      image:imgs[0] || "", images:imgs });
   });
   return out;
   }
@@ -700,13 +725,13 @@ function openCarDetail(car, omakase, onSelect, selectLabel){
   } else { wrap.hidden = true; thumbs.hidden = true; }
   $("carDetailMeta").innerHTML =
     '<span class="status' + (car.status === "available" ? " available" : " off") + '">' +
-      escapeHtml(CAR_STATUS_LABEL[car.status] || car.status) + '</span>' +
+      escapeHtml(statusText(car)) + '</span>' +
     '<div class="detail-prices"><span class="p24">24時間</span> <b>' + yen(car.price24) + '</b>〜<br>' +
     '距離料金 ' + yen(car.distanceFee) + '/km（返却時精算・上限なし）<br>' +
     '距離乗り放題 ' + yen(car.unlimitedFee) + '/日</div>';
   var btn = $("carDetailSelectBtn");
   btn.textContent = car.status === "available" ? (selectLabel || "この車を選ぶ")
-    : (CAR_STATUS_LABEL[car.status] || "受付不可");
+    : statusText(car);
   btn.disabled = car.status !== "available" ||
     (document.body && document.body.getAttribute("data-page") === "top" && !CONFIG.accepting);
   if (btn.disabled && car.status === "available") btn.textContent = "現在受付停止中";
@@ -829,7 +854,7 @@ function renderCars(){
     var body = document.createElement("div");
     body.className = "body";
     body.innerHTML =
-      '<div class="name">' + escapeHtml(car.name) + '</div>' + carPriceLines(car);
+      '<div class="name">' + escapeHtml(car.name) + '</div>' + returnAtLine(car) + carPriceLines(car);
     card.appendChild(body);
     function select(){
       if (car.status !== "available") return;
@@ -1112,10 +1137,10 @@ function renderShowcase(){
     var body = document.createElement("div");
     body.className = "body";
     body.innerHTML =
-      '<div class="name">' + escapeHtml(car.name) + '</div>' + carPriceLines(car);
+      '<div class="name">' + escapeHtml(car.name) + '</div>' + returnAtLine(car) + carPriceLines(car);
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "btn btn-main reserve-btn";
-    btn.textContent = car.status === "available" ? "この車で予約する" : (CAR_STATUS_LABEL[car.status] || "受付不可");
+    btn.textContent = car.status === "available" ? "この車で予約する" : statusText(car);
     btn.disabled = car.status !== "available" || !CONFIG.accepting;
     if (!CONFIG.accepting && car.status === "available") btn.textContent = "現在受付停止中";
     function goThisCar(){
@@ -1603,24 +1628,7 @@ function init(){
     goReserve(2);
   });
   on("staffLoginBtn", "click", function(){
-    var frame = $("adminFrame");
-    if (APPS_SCRIPT_ENDPOINT) {
-      frame.src = APPS_SCRIPT_ENDPOINT +
-        (APPS_SCRIPT_ENDPOINT.indexOf("?") === -1 ? "?" : "&") + "action=admin";
-      frame.hidden = false;
-      $("adminFallback").hidden = true;
-    } else {
-      frame.hidden = true;
-      $("adminFallback").hidden = false;
-    }
-    var dlg = $("adminDialog");
-    if (typeof dlg.showModal === "function") dlg.showModal();
-    else dlg.setAttribute("open", "");
-  });
-  on("adminCloseBtn", "click", function(){
-    var dlg = $("adminDialog");
-    if (typeof dlg.close === "function") dlg.close();
-    else dlg.removeAttribute("open");
+    location.href = "admin.html";
   });
 
   /* --- 予約ページ --- */
